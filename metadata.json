@@ -1,0 +1,6 @@
+{
+  "name": "Floral Heart",
+  "description": "Real-time procedural WebGL animation of an anatomical heart made of breathing spider lilies, glowing coronary vessels, and an electric-blue crown flower.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

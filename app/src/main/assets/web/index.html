@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <title>Floral Heart</title>
+    <link rel="preconnect" href="https://mdmehedi87.github.io" crossorigin />
+    <link rel="prefetch" href="https://mdmehedi87.github.io/nur/" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Real-time procedural floral anatomical heart animation"></canvas>
+
+    <div id="portal-ui" class="portal-overlay">
+      <button
+        id="next-btn"
+        class="portal-btn"
+        type="button"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <span class="portal-btn-glow" aria-hidden="true"></span>
+        <span id="next-label" class="portal-btn-text">Open Next</span>
+        <svg class="portal-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div id="link-hint" class="link-hint" role="status" aria-live="polite">
+        Send your second link to connect this button
+      </div>
+    </div>
+
+    <div id="transition-veil" aria-hidden="true"></div>
+
+    <div id="loader" aria-hidden="true">
+      <div class="pulse-ring"></div>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
