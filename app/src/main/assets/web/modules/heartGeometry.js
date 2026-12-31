@@ -510,7 +510,7 @@ export function generateHeartData(maxFlowers = 2600) {
   }
 
   const rng = mulberry32(11);
-  const grid = new SpatialHash(0.062);
+  const grid = new SpatialHash(0.048);
 
   // Sample candidates and apply Poisson-disc spacing
   const fPos = [];

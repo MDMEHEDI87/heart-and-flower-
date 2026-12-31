@@ -1,27 +1,12 @@
 # Floral Heart
 
-Real-time procedural WebGL2 animation of an anatomical heart made of breathing spider lilies, glowing coronary vessels, and an electric-blue crown flower—ending smoothly inside the heart with a glowing button that transitions seamlessly to [`https://mdmehedi87.github.io/nur/`](https://mdmehedi87.github.io/nur/).
+A standalone, zero-dependency, real-time WebGL2 animation of an anatomical heart made of breathing spider lilies, glowing coronary vessels, and an electric-blue crown flower. It plays smoothly once (no loop), settles inside the heart, and reveals a glowing button that zooms and crossfades seamlessly to [`https://mdmehedi87.github.io/nur/`](https://mdmehedi87.github.io/nur/).
 
-## Publish on GitHub Pages (1-Minute Setup)
+## Ready for GitHub Pages
 
-### Option A — Push this whole repo directly (Recommended)
-1. Push this repository to GitHub on the `main` branch.
-2. Open your repo on GitHub → **Settings** → **Pages**.
-3. Under **Build and deployment → Source**, choose **GitHub Actions**.
-4. The included workflow (`.github/workflows/pages.yml`) automatically deploys `app/src/main/assets/web/`—your site goes live at `https://<your-username>.github.io/<repo-name>/` in ~1 minute.
+The root **`index.html`** is completely self-contained (HTML + CSS + all 21 GLSL shaders + all procedural geometry and WebGL2 rendering in one file—no `fetch()`, no external CDN, no build step).
 
-### Option B — Upload only the static HTML files
-1. Create a new GitHub repo and upload everything inside `app/src/main/assets/web/` (`index.html`, `style.css`, `main.js`, `config.js`, `.nojekyll`, `modules/`, `shaders/`) to the repository root.
-2. Go to **Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save**.
+- **Option 1 (Push whole repo):** Push to `main` and select **Settings → Pages → Source: `Deploy from a branch` (`main` / `(root)`)** *or* **`GitHub Actions`**—both work immediately.
+- **Option 2 (Single file):** Upload just **`index.html`** and **`.nojekyll`** to any GitHub repository root and enable GitHub Pages.
 
-## Customize the Next Link or Button
-Edit `app/src/main/assets/web/config.js`:
-```js
-export const APP_CONFIG = {
-  nextPageUrl: 'https://mdmehedi87.github.io/nur/',
-  buttonLabel: 'Open Next',
-  introSeconds: 8.5,
-  buttonRevealAt: 0.86,
-  transitionMs: 920,
-};
-```
+The modular source code and Android wrapper remain organized inside `app/src/main/assets/web/` and `app/src/main/java/`.

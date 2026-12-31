@@ -37,7 +37,7 @@ void main() {
   lp.xy = vec2(cy * lp.x - sy * lp.y, sy * lp.x + cy * lp.y);
 
   vec3 worldCenter = uCrownPos + lp * uCrownScale;
-  float r = (0.0155 + 0.004 * iMeta.x) * (0.65 + 0.35 * op);
+  float r = (0.025 + 0.005 * iMeta.x) * (0.65 + 0.35 * op);
   vec3 wp = worldCenter + (uCamRight * aCorner.x * 1.45 + uCamUp * aCorner.y * 0.85) * r;
 
   vUv = aCorner;

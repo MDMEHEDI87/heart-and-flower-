@@ -24,7 +24,278 @@
     <title>Floral Heart</title>
     <link rel="preconnect" href="https://mdmehedi87.github.io" crossorigin />
     <link rel="prefetch" href="https://mdmehedi87.github.io/nur/" />
-    <link rel="stylesheet" href="style.css" />
+    <style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #000000;
+  color: #dbe8ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000000;
+  cursor: grab;
+}
+
+#scene:active {
+  cursor: grabbing;
+}
+
+/* Minimal floating button revealed softly inside the heart once settled */
+.portal-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(14dvh, env(safe-area-inset-bottom, 0px) + 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 10;
+  padding: 0 24px;
+}
+
+.portal-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 168px;
+  min-height: 52px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(112, 168, 255, 0.42);
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(38, 92, 235, 0.34),
+    rgba(8, 16, 44, 0.62)
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #eaf2ff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(18px) scale(0.94);
+  box-shadow:
+    0 0 28px rgba(48, 118, 255, 0.28),
+    inset 0 1px 0 rgba(190, 222, 255, 0.28);
+  transition:
+    opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    background 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.portal-btn.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  animation: btnBreathe 3.4s ease-in-out infinite 1.2s;
+}
+
+.portal-btn:hover,
+.portal-btn:focus-visible {
+  outline: none;
+  border-color: rgba(154, 206, 255, 0.78);
+  box-shadow:
+    0 0 38px rgba(68, 146, 255, 0.50),
+    0 0 14px rgba(150, 210, 255, 0.35),
+    inset 0 1px 0 rgba(220, 240, 255, 0.45);
+}
+
+.portal-btn:active {
+  transform: scale(0.96);
+}
+
+.portal-btn.leaving {
+  opacity: 0;
+  transform: scale(1.08);
+  pointer-events: none;
+  animation: none;
+  transition: opacity 0.45s ease, transform 0.55s ease;
+}
+
+.portal-btn.pulse-once {
+  animation: btnRipple 0.55s ease-out;
+}
+
+.portal-btn-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(96, 174, 255, 0.22),
+    transparent 70%
+  );
+  opacity: 0.75;
+}
+
+.portal-btn-text {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-btn-icon {
+  position: relative;
+  z-index: 1;
+  width: 17px;
+  height: 17px;
+  transition: transform 0.3s ease;
+}
+
+.portal-btn:hover .portal-btn-icon {
+  transform: translateX(3px);
+}
+
+.link-hint {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(186, 208, 255, 0.78);
+  background: rgba(8, 12, 26, 0.72);
+  border: 1px solid rgba(112, 160, 255, 0.22);
+  padding: 7px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  text-align: center;
+}
+
+.link-hint.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Seamless full-screen radial glow/obsidian crossfade veil for page transition */
+#transition-veil {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(62, 134, 255, 0.85) 0%,
+    rgba(10, 22, 68, 0.96) 42%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition: opacity 0.92s cubic-bezier(0.32, 0.0, 0.22, 1);
+}
+
+#transition-veil.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#loader {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+  z-index: 40;
+}
+
+#loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pulse-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(68, 128, 255, 0.72);
+  box-shadow: 0 0 18px rgba(42, 108, 255, 0.45);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.error-msg {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #d97a8c;
+  text-align: center;
+  padding: 0 24px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+@keyframes btnBreathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 26px rgba(48, 118, 255, 0.26),
+      inset 0 1px 0 rgba(190, 222, 255, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 40px rgba(72, 148, 255, 0.48),
+      inset 0 1px 0 rgba(215, 236, 255, 0.42);
+  }
+}
+
+@keyframes btnRipple {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 26px rgba(48, 118, 255, 0.35);
+  }
+  45% {
+    transform: scale(1.05);
+    box-shadow: 0 0 54px rgba(102, 180, 255, 0.65);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 26px rgba(48, 118, 255, 0.28);
+  }
+}
+
+    </style>
   </head>
   <body>
     <canvas id="scene" aria-label="Real-time procedural floral anatomical heart animation"></canvas>
@@ -43,9 +314,6 @@
           <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
-      <div id="link-hint" class="link-hint" role="status" aria-live="polite">
-        Send your second link to connect this button
-      </div>
     </div>
 
     <div id="transition-veil" aria-hidden="true"></div>
@@ -53,6 +321,2435 @@
     <div id="loader" aria-hidden="true">
       <div class="pulse-ring"></div>
     </div>
-    <script type="module" src="main.js"></script>
+
+    <script>
+(() => {
+
+"use strict";
+
+/**
+ * Floral Heart — single-place configuration for the second page transition.
+ */
+const APP_CONFIG = {
+  // Destination link opened seamlessly from inside the heart:
+  nextPageUrl: 'https://mdmehedi87.github.io/nur/',
+
+  // Minimal label for the button revealed inside the heart at the end of the sequence:
+  buttonLabel: 'Open Next',
+
+  // Duration of the one-shot cinematic journey (seconds):
+  //   0.0 - 3.2s  Full majestic floral heart clearly framed from afar
+  //   3.2 - 5.8s  Slow hypnotic zoom closer toward the electric-blue crown
+  //   5.8 - 6.9s  Extreme macro close-up of the swirling blue crown petals
+  //   6.9 - 8.5s  Dive/jump straight inside the crimson-lined aortic throat
+  //   8.5 - 11.5s Settle inside the dark heart; glowing button fades in softly
+  introSeconds: 11.5,
+
+  // Normalized time (0..1) when the button starts fading in softly inside the heart:
+  buttonRevealAt: 0.88,
+
+  // Seamless zoom/fade transition duration before revealing the next page (ms):
+  transitionMs: 920,
+};
+
+
+/**
+ * Core mathematical utilities, seeded PRNG, vector/matrix helpers,
+ * smooth Hermite/PCHIP splines, and SDF primitives ported faithfully
+ * from flowers_grew.py.
+ *
+ * Coordinate convention (matches flowers_grew.py verbatim):
+ *   +X = viewer's right
+ *   +Y = away from viewer (posterior)
+ *   -Y = toward viewer (anterior / front)
+ *   +Z = up (superior / toward aortic crown)
+ */
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function next() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gaussian(rng) {
+  let u = 0;
+  let v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
+const mix = (a, b, t) => a + (b - a) * t;
+const smoothstep = (a, b, x) => {
+  const u = clamp((x - a) / (b - a), 0, 1);
+  return u * u * (3 - 2 * u);
+};
+
+// 3-component vector helpers (plain arrays or typed offsets)
+const v3 = (x = 0, y = 0, z = 0) => [x, y, z];
+const v3Add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const v3Sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const v3Scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const v3Dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const v3Len = (a) => Math.hypot(a[0], a[1], a[2]);
+const v3Cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const v3Norm = (a) => {
+  const l = Math.max(Math.hypot(a[0], a[1], a[2]), 1e-9);
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+const v3Mix = (a, b, t) => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
+
+/**
+ * Build an orthonormal 3x3 basis (column-major) whose local +Z aligns with normal `n`,
+ * rotated around local +Z by `roll`.
+ */
+function basisFromNormal(n, roll = 0) {
+  const g = v3Norm(n);
+  const ref = Math.abs(g[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+  const bx = v3Norm(v3Cross(ref, g));
+  const by = v3Cross(g, bx);
+  const c = Math.cos(roll);
+  const s = Math.sin(roll);
+  const x = [
+    bx[0] * c + by[0] * s,
+    bx[1] * c + by[1] * s,
+    bx[2] * c + by[2] * s,
+  ];
+  const y = [
+    -bx[0] * s + by[0] * c,
+    -bx[1] * s + by[1] * c,
+    -bx[2] * s + by[2] * c,
+  ];
+  return [x[0], x[1], x[2], y[0], y[1], y[2], g[0], g[1], g[2]];
+}
+
+// Column-major 4x4 perspective matrix
+function mat4Perspective(fovyRad, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovyRad * 0.5);
+  const nf = 1.0 / (near - far);
+  const out = new Float32Array(16);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) * nf;
+  out[11] = -1;
+  out[14] = 2 * far * near * nf;
+  return out;
+}
+
+// Column-major 4x4 lookAt matrix (right-handed, arbitrary up)
+function mat4LookAt(eye, target, up) {
+  let zx = eye[0] - target[0];
+  let zy = eye[1] - target[1];
+  let zz = eye[2] - target[2];
+  let zl = Math.hypot(zx, zy, zz) || 1;
+  zx /= zl; zy /= zl; zz /= zl;
+
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  let xl = Math.hypot(xx, xy, xz);
+  if (xl < 1e-6) {
+    // Fallback when looking nearly straight down/up +Z
+    const fb = [0, 1, 0];
+    xx = fb[1] * zz - fb[2] * zy;
+    xy = fb[2] * zx - fb[0] * zz;
+    xz = fb[0] * zy - fb[1] * zx;
+    xl = Math.hypot(xx, xy, xz) || 1;
+  }
+  xx /= xl; xy /= xl; xz /= xl;
+
+  const yx = zy * xz - zz * xy;
+  const yy = zz * xx - zx * xz;
+  const yz = zx * xy - zy * xx;
+
+  const out = new Float32Array(16);
+  out[0] = xx; out[4] = xy; out[8] = xz;
+  out[1] = yx; out[5] = yy; out[9] = yz;
+  out[2] = zx; out[6] = zy; out[10] = zz;
+  out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+  out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+  out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+  out[15] = 1;
+  return out;
+}
+
+function mat4Mul(a, b) {
+  const out = new Float32Array(16);
+  for (let i = 0; i < 4; i++) {
+    const b0 = b[i * 4];
+    const b1 = b[i * 4 + 1];
+    const b2 = b[i * 4 + 2];
+    const b3 = b[i * 4 + 3];
+    out[i * 4] = a[0] * b0 + a[4] * b1 + a[8] * b2 + a[12] * b3;
+    out[i * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9] * b2 + a[13] * b3;
+    out[i * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+    out[i * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+  }
+  return out;
+}
+
+/**
+ * Monotone cubic Hermite interpolator (PCHIP), matching scipy.interpolate.PchipInterpolator
+ * used for camera trajectory & lens elevation curves in flowers_grew.py.
+ */
+function makePchip(xs, ys) {
+  const n = xs.length;
+  const h = new Array(n - 1);
+  const delta = new Array(n - 1);
+  for (let i = 0; i < n - 1; i++) {
+    h[i] = xs[i + 1] - xs[i];
+    delta[i] = (ys[i + 1] - ys[i]) / h[i];
+  }
+  const m = new Array(n).fill(0);
+  if (n === 2) {
+    m[0] = delta[0];
+    m[1] = delta[0];
+  } else {
+    for (let i = 1; i < n - 1; i++) {
+      if (delta[i - 1] * delta[i] > 0) {
+        const w1 = 2 * h[i] + h[i - 1];
+        const w2 = h[i] + 2 * h[i - 1];
+        m[i] = (w1 + w2) / (w1 / delta[i - 1] + w2 / delta[i]);
+      } else {
+        m[i] = 0;
+      }
+    }
+    const edge = (h0, h1, d0, d1) => {
+      let d = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+      if (Math.sign(d) !== Math.sign(d0)) d = 0;
+      else if (Math.sign(d0) !== Math.sign(d1) && Math.abs(d) > Math.abs(3 * d0)) {
+        d = 3 * d0;
+      }
+      return d;
+    };
+    m[0] = edge(h[0], h[1], delta[0], delta[1]);
+    m[n - 1] = edge(h[n - 2], h[n - 3], delta[n - 2], delta[n - 3]);
+  }
+  return function evalSpline(x) {
+    const t = clamp(x, xs[0], xs[n - 1]);
+    let lo = 0;
+    let hi = n - 2;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (xs[mid + 1] < t) lo = mid + 1;
+      else hi = mid;
+    }
+    const seg = h[lo];
+    const u = (t - xs[lo]) / seg;
+    const u2 = u * u;
+    const u3 = u2 * u;
+    return (
+      (2 * u3 - 3 * u2 + 1) * ys[lo] +
+      (u3 - 2 * u2 + u) * seg * m[lo] +
+      (-2 * u3 + 3 * u2) * ys[lo + 1] +
+      (u3 - u2) * seg * m[lo + 1]
+    );
+  };
+}
+
+/**
+ * Smooth minimum polynomial (exact port of smin in flowers_grew.py).
+ */
+function smin(a, b, k) {
+  const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1);
+  return b * (1 - h) + a * h - k * h * (1 - h);
+}
+
+/**
+ * Cubic Bezier polyline generator (exact port of bow() in flowers_grew.py).
+ */
+function bezierBow(P, n = 22) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const mt = 1 - t;
+    const w0 = mt * mt * mt;
+    const w1 = 3 * mt * mt * t;
+    const w2 = 3 * mt * t * t;
+    const w3 = t * t * t;
+    pts.push([
+      w0 * P[0][0] + w1 * P[1][0] + w2 * P[2][0] + w3 * P[3][0],
+      w0 * P[0][1] + w1 * P[1][1] + w2 * P[2][1] + w3 * P[3][1],
+      w0 * P[0][2] + w1 * P[1][2] + w2 * P[2][2] + w3 * P[3][2],
+    ]);
+  }
+  return pts;
+}
+
+function straightLine(a, b, n = 6) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    pts.push([
+      a[0] + (b[0] - a[0]) * t,
+      a[1] + (b[1] - a[1]) * t,
+      a[2] + (b[2] - a[2]) * t,
+    ]);
+  }
+  return pts;
+}
+
+/**
+ * SDF for a tapered rounded capsule/cone segment (exact port of cone()).
+ */
+function sdfCone(px, py, pz, a, b, ra, rb) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const dz = b[2] - a[2];
+  const dd = dx * dx + dy * dy + dz * dz;
+  const t = clamp(((px - a[0]) * dx + (py - a[1]) * dy + (pz - a[2]) * dz) / dd, 0, 1);
+  const qx = px - a[0] - t * dx;
+  const qy = py - a[1] - t * dy;
+  const qz = pz - a[2] - t * dz;
+  const st = t * t * (3 - 2 * t) * 0.35 + 0.65 * t;
+  return Math.hypot(qx, qy, qz) - (ra + (rb - ra) * st);
+}
+
+/**
+ * SDF for an ellipsoid (exact port of egg()).
+ */
+function sdfEgg(px, py, pz, c, r) {
+  const qx = (px - c[0]) / r[0];
+  const qy = (py - c[1]) / r[1];
+  const qz = (pz - c[2]) / r[2];
+  const k = Math.hypot(qx, qy, qz);
+  return (k - 1) * Math.min(r[0], r[1], r[2]);
+}
+
+/**
+ * SDF for a round pipe along a polyline, optionally capped flat at the far end.
+ */
+function sdfPipe(px, py, pz, line, r, cut = true) {
+  let d = 9.0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i];
+    const b = line[i + 1];
+    const wx = b[0] - a[0];
+    const wy = b[1] - a[1];
+    const wz = b[2] - a[2];
+    const ww = wx * wx + wy * wy + wz * wz;
+    const t = clamp(((px - a[0]) * wx + (py - a[1]) * wy + (pz - a[2]) * wz) / ww, 0, 1);
+    const qx = px - a[0] - t * wx;
+    const qy = py - a[1] - t * wy;
+    const qz = pz - a[2] - t * wz;
+    const di = Math.hypot(qx, qy, qz) - r;
+    if (di < d) d = di;
+  }
+  if (cut) {
+    const last = line[line.length - 1];
+    const prev = line[line.length - 2];
+    const n = v3Norm(v3Sub(last, prev));
+    const cap = (px - last[0]) * n[0] + (py - last[1]) * n[1] + (pz - last[2]) * n[2];
+    if (cap > d) d = cap;
+  }
+  return d;
+}
+
+
+/**
+ * Anatomical heart SDF, Surface Nets core mesher, Poisson-disc flower planting,
+ * region tagging (crimson ventricles, royal-purple vessels/atria, coronary gold seam),
+ * and recursive epicardial coronary artery branching — ported directly from flowers_grew.py.
+ */
+
+
+// Exact aortic crown mouth coordinates from flowers_grew.py
+const MOUTH = [-0.03, 0.04, 1.0];
+const HEART_CENTER = [0.02, -0.02, 0.06];
+const ROOM_CENTER = [0.06, 0.03, -0.04];
+
+// Major anatomical vessels from flowers_grew.py
+const AORTA = straightLine([MOUTH[0], MOUTH[1], 0.10], [MOUTH[0], MOUTH[1], MOUTH[2]], 6);
+const ARCH = bezierBow([
+  [MOUTH[0] + 0.05, MOUTH[1] + 0.02, 0.62],
+  [0.18, 0.10, 1.00],
+  [0.50, 0.26, 0.98],
+  [0.60, 0.36, 0.42],
+], 20);
+const LUNG = bezierBow([
+  [0.13, -0.40, 0.20],
+  [0.16, -0.42, 0.56],
+  [0.24, -0.30, 0.76],
+  [0.52, -0.14, 0.86],
+], 18);
+const CAVA = bezierBow([
+  [-0.47, 0.02, 0.20],
+  [-0.48, 0.03, 0.50],
+  [-0.47, 0.05, 0.70],
+  [-0.45, 0.05, 0.84],
+], 16);
+const LOW = bezierBow([
+  [-0.40, 0.16, -0.10],
+  [-0.44, 0.18, -0.35],
+  [-0.47, 0.18, -0.50],
+  [-0.46, 0.18, -0.70],
+], 14);
+const SIDE = [
+  straightLine([0.50, 0.20, 0.36], [0.93, 0.10, 0.47], 6),
+  straightLine([0.50, 0.24, 0.18], [0.94, 0.18, 0.20], 6),
+  straightLine([-0.45, 0.24, 0.30], [-0.88, 0.22, 0.38], 6),
+  straightLine([-0.45, 0.24, 0.12], [-0.87, 0.24, 0.12], 6),
+];
+
+const VESSEL_SPECS = [
+  { line: AORTA, r: 0.185, k: 0.07 },
+  { line: ARCH, r: 0.145, k: 0.06 },
+  { line: LUNG, r: 0.148, k: 0.07 },
+  { line: CAVA, r: 0.125, k: 0.06 },
+  { line: LOW, r: 0.10, k: 0.05 },
+  ...SIDE.map((s) => ({ line: s, r: 0.078, k: 0.05 })),
+];
+
+/**
+ * Exact outer anatomical heart SDF (flowers_grew.py outer(p)).
+ */
+function outerSDF(x, y, z) {
+  const lv = sdfCone(x, y, z, [0.17, 0.08, 0.02], [0.44, -0.08, -0.88], 0.53, 0.19);
+  const rv = sdfCone(x, y, z, [-0.20, -0.12, 0.0], [0.22, -0.17, -0.66], 0.48, 0.24);
+  let d = smin(lv, rv, 0.055);
+  d = smin(d, sdfEgg(x, y, z, [-0.50, 0.02, 0.24], [0.27, 0.32, 0.34]), 0.07);
+  d = smin(d, sdfEgg(x, y, z, [0.50, -0.02, 0.34], [0.20, 0.27, 0.17]), 0.05);
+  d = smin(d, sdfEgg(x, y, z, [0.02, 0.16, 0.32], [0.52, 0.34, 0.24]), 0.10);
+
+  for (let i = 0; i < VESSEL_SPECS.length; i++) {
+    const v = VESSEL_SPECS[i];
+    const pd = sdfPipe(x, y, z, v.line, v.r, true);
+    d = smin(d, pd, v.k);
+  }
+  const ripple =
+    0.010 *
+    Math.sin(9 * x + 4 * z) *
+    Math.sin(8 * y - 5 * z + 1) *
+    (1 - smoothstep(0.2, 0.5, z));
+  return Math.max(d + ripple, z - MOUTH[2]);
+}
+
+function outerNormal(x, y, z, eps = 0.012) {
+  const gx = outerSDF(x + eps, y, z) - outerSDF(x - eps, y, z);
+  const gy = outerSDF(x, y + eps, z) - outerSDF(x, y - eps, z);
+  const gz = outerSDF(x, y, z + eps) - outerSDF(x, y, z - eps);
+  return v3Norm([gx, gy, gz]);
+}
+
+function outerAO(x, y, z, nx, ny, nz) {
+  const a1 = clamp(outerSDF(x + nx * 0.06, y + ny * 0.06, z + nz * 0.06) / 0.06, 0, 1);
+  const a2 = clamp(outerSDF(x + nx * 0.16, y + ny * 0.16, z + nz * 0.16) / 0.16, 0, 1);
+  const a3 = clamp(outerSDF(x + nx * 0.34, y + ny * 0.34, z + nz * 0.34) / 0.34, 0, 1);
+  return clamp(0.40 * a1 + 0.35 * a2 + 0.25 * a3, 0, 1);
+}
+
+function projectToSurface(p) {
+  let x = p[0], y = p[1], z = p[2];
+  for (let i = 0; i < 5; i++) {
+    const d = outerSDF(x, y, z);
+    const n = outerNormal(x, y, z, 0.01);
+    x -= n[0] * d;
+    y -= n[1] * d;
+    z -= n[2] * d;
+  }
+  return [x, y, z];
+}
+
+/**
+ * Pure-JS Surface Nets mesher on outerSDF.
+ * Produces smooth anatomical heart geometry with zero external lookup tables.
+ */
+function buildSurfaceNetsMesh(step = 0.062) {
+  const x0 = -1.04, y0 = -0.78, z0 = -1.16;
+  const x1 = 1.06, y1 = 0.72, z1 = 1.06;
+  const nx = Math.ceil((x1 - x0) / step) + 1;
+  const ny = Math.ceil((y1 - y0) / step) + 1;
+  const nz = Math.ceil((z1 - z0) / step) + 1;
+
+  const field = new Float32Array(nx * ny * nz);
+  const idx = (i, j, k) => (k * ny + j) * nx + i;
+
+  for (let k = 0; k < nz; k++) {
+    const z = z0 + k * step;
+    for (let j = 0; j < ny; j++) {
+      const y = y0 + j * step;
+      for (let i = 0; i < nx; i++) {
+        field[idx(i, j, k)] = outerSDF(x0 + i * step, y, z);
+      }
+    }
+  }
+
+  const cubeCorners = [
+    [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0],
+    [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1],
+  ];
+  const cubeEdges = [
+    [0, 1], [2, 3], [4, 5], [6, 7],
+    [0, 2], [1, 3], [4, 6], [5, 7],
+    [0, 4], [1, 5], [2, 6], [3, 7],
+  ];
+
+  const cellToVert = new Int32Array(nx * ny * nz).fill(-1);
+  const verts = [];
+  const norms = [];
+  const aos = [];
+  const vals = new Float32Array(8);
+
+  for (let k = 0; k < nz - 1; k++) {
+    for (let j = 0; j < ny - 1; j++) {
+      for (let i = 0; i < nx - 1; i++) {
+        let mask = 0;
+        for (let c = 0; c < 8; c++) {
+          const v = field[idx(i + cubeCorners[c][0], j + cubeCorners[c][1], k + cubeCorners[c][2])];
+          vals[c] = v;
+          if (v < 0) mask |= 1 << c;
+        }
+        if (mask === 0 || mask === 255) continue;
+
+        let sx = 0, sy = 0, sz = 0, count = 0;
+        for (let e = 0; e < 12; e++) {
+          const c0 = cubeEdges[e][0];
+          const c1 = cubeEdges[e][1];
+          const v0 = vals[c0];
+          const v1 = vals[c1];
+          if ((v0 < 0) === (v1 < 0)) continue;
+          const t = v0 / (v0 - v1);
+          sx += cubeCorners[c0][0] + t * (cubeCorners[c1][0] - cubeCorners[c0][0]);
+          sy += cubeCorners[c0][1] + t * (cubeCorners[c1][1] - cubeCorners[c0][1]);
+          sz += cubeCorners[c0][2] + t * (cubeCorners[c1][2] - cubeCorners[c0][2]);
+          count++;
+        }
+        if (count === 0) continue;
+        let px = x0 + (i + sx / count) * step;
+        let py = y0 + (j + sy / count) * step;
+        let pz = z0 + (k + sz / count) * step;
+        // One subtle Newton snap for razor-accurate silhouette
+        const d0 = outerSDF(px, py, pz);
+        const n = outerNormal(px, py, pz, 0.015);
+        px -= n[0] * d0 * 0.85;
+        py -= n[1] * d0 * 0.85;
+        pz -= n[2] * d0 * 0.85;
+
+        const vi = verts.length / 3;
+        cellToVert[idx(i, j, k)] = vi;
+        verts.push(px, py, pz);
+        norms.push(n[0], n[1], n[2]);
+        aos.push(outerAO(px, py, pz, n[0], n[1], n[2]));
+      }
+    }
+  }
+
+  const tris = [];
+  const pushQuad = (a, b, c, d) => {
+    if (a < 0 || b < 0 || c < 0 || d < 0) return;
+    // Check winding against stored normal
+    const ax = verts[a * 3], ay = verts[a * 3 + 1], az = verts[a * 3 + 2];
+    const bx = verts[b * 3], by = verts[b * 3 + 1], bz = verts[b * 3 + 2];
+    const cx = verts[c * 3], cy = verts[c * 3 + 1], cz = verts[c * 3 + 2];
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const fnx = uy * vz - uz * vy;
+    const fny = uz * vx - ux * vz;
+    const fnz = ux * vy - uy * vx;
+    const dot = fnx * norms[a * 3] + fny * norms[a * 3 + 1] + fnz * norms[a * 3 + 2];
+    if (dot >= 0) {
+      tris.push(a, b, c, a, c, d);
+    } else {
+      tris.push(a, c, b, a, d, c);
+    }
+  };
+
+  for (let k = 1; k < nz - 1; k++) {
+    for (let j = 1; j < ny - 1; j++) {
+      for (let i = 1; i < nx - 1; i++) {
+        const s0 = field[idx(i, j, k)] < 0;
+        if (s0 !== (field[idx(i + 1, j, k)] < 0)) {
+          pushQuad(
+            cellToVert[idx(i, j - 1, k - 1)],
+            cellToVert[idx(i, j, k - 1)],
+            cellToVert[idx(i, j, k)],
+            cellToVert[idx(i, j - 1, k)]
+          );
+        }
+        if (s0 !== (field[idx(i, j + 1, k)] < 0)) {
+          pushQuad(
+            cellToVert[idx(i - 1, j, k - 1)],
+            cellToVert[idx(i - 1, j, k)],
+            cellToVert[idx(i, j, k)],
+            cellToVert[idx(i, j, k - 1)]
+          );
+        }
+        if (s0 !== (field[idx(i, j, k + 1)] < 0)) {
+          pushQuad(
+            cellToVert[idx(i - 1, j - 1, k)],
+            cellToVert[idx(i, j - 1, k)],
+            cellToVert[idx(i, j, k)],
+            cellToVert[idx(i - 1, j, k)]
+          );
+        }
+      }
+    }
+  }
+
+  return {
+    positions: new Float32Array(verts),
+    normals: new Float32Array(norms),
+    ao: new Float32Array(aos),
+    indices: new Uint32Array(tris),
+  };
+}
+
+/**
+ * Spatial hash grid for ultra-fast Poisson-disc flower placement (JS equivalent of cKDTree).
+ */
+class SpatialHash {
+  constructor(cellSize) {
+    this.cs = cellSize;
+    this.inv = 1 / cellSize;
+    this.map = new Map();
+  }
+  _key(ix, iy, iz) {
+    return ((ix + 64) << 14) ^ ((iy + 64) << 7) ^ (iz + 64);
+  }
+  canPlace(x, y, z, minDist) {
+    const r2 = minDist * minDist;
+    const cx = Math.floor(x * this.inv);
+    const cy = Math.floor(y * this.inv);
+    const cz = Math.floor(z * this.inv);
+    for (let dz = -1; dz <= 1; dz++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const bucket = this.map.get(this._key(cx + dx, cy + dy, cz + dz));
+          if (!bucket) continue;
+          for (let i = 0; i < bucket.length; i += 3) {
+            const ox = bucket[i] - x;
+            const oy = bucket[i + 1] - y;
+            const oz = bucket[i + 2] - z;
+            if (ox * ox + oy * oy + oz * oz < r2) return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+  insert(x, y, z) {
+    const k = this._key(
+      Math.floor(x * this.inv),
+      Math.floor(y * this.inv),
+      Math.floor(z * this.inv)
+    );
+    let bucket = this.map.get(k);
+    if (!bucket) {
+      bucket = [];
+      this.map.set(k, bucket);
+    }
+    bucket.push(x, y, z);
+  }
+}
+
+/**
+ * Recursive coronary artery tree hugging the anatomical heart exterior (flowers_grew.py grow()).
+ */
+function buildCoronaryVessels() {
+  const rng = mulberry32(21);
+  const branches = [];
+
+  function growBranch(start, dir, length, width, colorType, depth) {
+    const st = 0.036;
+    const pts = [projectToSurface(start)];
+    const widths = [width * 0.45];
+    const steps = Math.max(4, Math.floor(length / st));
+    let d = v3Norm(dir);
+    let turn = 0;
+
+    for (let s = 0; s < steps; s++) {
+      const x = pts[pts.length - 1];
+      const nn = outerNormal(x[0], x[1], x[2], 0.014);
+      turn = turn * 0.80 + gaussian(rng) * 0.12;
+      let tip = v3Sub([0.42, -0.10, -1.02], x);
+      const tDot = v3Dot(tip, nn);
+      tip = [tip[0] - nn[0] * tDot, tip[1] - nn[1] * tDot, tip[2] - nn[2] * tDot];
+      const tipN = v3Norm(tip);
+
+      const dDot = v3Dot(d, nn);
+      let dd = v3Norm([d[0] - nn[0] * dDot, d[1] - nn[1] * dDot, d[2] - nn[2] * dDot]);
+      dd = v3Norm([dd[0] + tipN[0] * 0.18, dd[1] + tipN[1] * 0.18, dd[2] + tipN[2] * 0.18]);
+      const sd = v3Cross(nn, dd);
+      dd = v3Norm([dd[0] + sd[0] * turn, dd[1] + sd[1] * turn, dd[2] + sd[2] * turn]);
+
+      const y = projectToSurface([x[0] + dd[0] * st, x[1] + dd[1] * st, x[2] + dd[2] * st]);
+      if (y[2] > 0.44 || Math.hypot(y[0] - x[0], y[1] - x[1], y[2] - x[2]) > 2.3 * st) break;
+
+      const w = width * (1 - 0.72 * ((s + 1) / steps)) * Math.min(1, 0.40 + s * 0.12);
+      pts.push(y);
+      widths.push(w);
+      d = dd;
+
+      if (depth > 0 && s > 1 && s % (depth > 1 ? 4 : 5) === (depth > 1 ? 1 : 3) && steps - s > 4) {
+        const sign = (Math.floor(s / 4) + depth) % 2 === 0 ? 1 : -1;
+        const an = sign * (0.70 + 0.25 * rng());
+        const bdir = [
+          dd[0] * Math.cos(an) + sd[0] * Math.sin(an),
+          dd[1] * Math.cos(an) + sd[1] * Math.sin(an),
+          dd[2] * Math.cos(an) + sd[2] * Math.sin(an),
+        ];
+        growBranch(y, bdir, (steps - s) * st * (0.50 + 0.35 * rng()), w * 0.62, colorType, depth - 1);
+      }
+    }
+
+    if (pts.length > 3) {
+      // Lift slightly above heart core surface
+      const lifted = pts.map((p, i) => {
+        const n = outerNormal(p[0], p[1], p[2], 0.015);
+        const off = 0.032 + widths[i] * 0.7;
+        return [p[0] + n[0] * off, p[1] + n[1] * off, p[2] + n[2] * off];
+      });
+      branches.push({ pts: lifted, widths, colorType });
+    }
+  }
+
+  // Exact seed roots from flowers_grew.py
+  growBranch([0.27, -0.66, 0.18], [0.12, 0.0, -1], 1.40, 0.012, 0, 2);
+  growBranch([0.33, -0.62, 0.16], [0.30, 0.1, -1], 1.32, 0.0095, 1, 2);
+  growBranch([-0.22, -0.62, 0.20], [-1.0, 0.2, -0.50], 1.28, 0.011, 0, 2);
+  growBranch([-0.30, -0.52, 0.08], [-0.7, 0.3, -1], 1.12, 0.0085, 1, 2);
+  growBranch([0.02, -0.66, 0.04], [-0.25, 0, -1], 0.92, 0.0080, 0, 2);
+  growBranch([0.60, -0.30, 0.12], [0.6, 0.4, -0.9], 1.02, 0.0095, 0, 2);
+  growBranch([0.68, -0.12, 0.14], [0.5, 0.6, -0.9], 0.96, 0.0082, 1, 2);
+  growBranch([-0.60, -0.24, 0.40], [-0.3, 0.2, -1], 0.58, 0.0075, 1, 1);
+  growBranch([0.52, -0.24, 0.46], [0.4, -0.1, -1], 0.42, 0.0075, 0, 1);
+  growBranch([-0.10, 0.60, 0.10], [0.1, 0.0, -1], 1.15, 0.011, 1, 2);
+  growBranch([0.30, 0.60, 0.10], [0.2, 0.0, -1], 1.15, 0.011, 0, 2);
+
+  // Convert branches to flat triangle-strip ribbons facing outward for thick WebGL rendering
+  const positions = [];
+  const uvs = [];
+  const meta = []; // (distFromTop, colorType, side)
+  const indices = [];
+
+  for (let b = 0; b < branches.length; b++) {
+    const { pts, widths, colorType } = branches[b];
+    const baseVert = positions.length / 3;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const pPrev = pts[Math.max(0, i - 1)];
+      const pNext = pts[Math.min(pts.length - 1, i + 1)];
+      const tang = v3Norm(v3Sub(pNext, pPrev));
+      const norm = outerNormal(p[0], p[1], p[2], 0.015);
+      const side = v3Norm(v3Cross(tang, norm));
+      const hw = widths[i] * 1.15;
+      const waveDist = clamp((MOUTH[2] - p[2]) / 2.0, 0, 1);
+
+      positions.push(
+        p[0] - side[0] * hw, p[1] - side[1] * hw, p[2] - side[2] * hw,
+        p[0] + side[0] * hw, p[1] + side[1] * hw, p[2] + side[2] * hw
+      );
+      const u = i / (pts.length - 1);
+      uvs.push(u, -1, u, 1);
+      meta.push(waveDist, colorType, u, waveDist, colorType, u);
+
+      if (i < pts.length - 1) {
+        const v0 = baseVert + i * 2;
+        indices.push(v0, v0 + 1, v0 + 2, v0 + 1, v0 + 3, v0 + 2);
+      }
+    }
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    uvs: new Float32Array(uvs),
+    meta: new Float32Array(meta),
+    indices: new Uint32Array(indices),
+  };
+}
+
+/**
+ * Classifies anatomical heart surface region to reproduce the rich crimson,
+ * royal purple/magenta, cobalt collar, and golden coronary seam seen in the video.
+ */
+function classifyPoint(px, py, pz, rng) {
+  const dLung = sdfPipe(px, py, pz, LUNG, 0, false);
+  const dArch = sdfPipe(px, py, pz, ARCH, 0, false);
+  const dAorta = sdfPipe(px, py, pz, AORTA.slice(2), 0, false);
+  const dCava = sdfPipe(px, py, pz, CAVA, 0, false);
+  const dLow = sdfPipe(px, py, pz, LOW, 0, false);
+  let dSide = 9.0;
+  for (let i = 0; i < SIDE.length; i++) {
+    const ds = sdfPipe(px, py, pz, SIDE[i].slice(1), 0, false);
+    if (ds < dSide) dSide = ds;
+  }
+
+  // Right atrium / left atrium lobes -> lush purple/violet clusters like 00:00 & 00:09
+  const dRightAtrium = sdfEgg(px, py, pz, [-0.50, 0.02, 0.24], [0.29, 0.34, 0.36]);
+  const dLeftAtrium = sdfEgg(px, py, pz, [0.50, -0.02, 0.34], [0.24, 0.31, 0.24]);
+  const dUpperBack = sdfEgg(px, py, pz, [0.02, 0.16, 0.32], [0.54, 0.36, 0.26]);
+
+  // Gold coronary seam & interventricular sulcus (matches fatw in flowers_grew.py)
+  const lv = sdfCone(px, py, pz, [0.17, 0.08, 0.02], [0.44, -0.08, -0.88], 0.53, 0.19);
+  const rv = sdfCone(px, py, pz, [-0.20, -0.12, 0.0], [0.22, -0.17, -0.66], 0.48, 0.24);
+  const seam = Math.abs(lv - rv);
+  const crownWave = pz - (0.19 + 0.10 * Math.sin(px * 2.2) + 0.03 * Math.sin(px * 17 + py * 9));
+  const onCrownBand = Math.abs(crownWave) < 0.052 && py < 0.18;
+  const onSeptum = seam < 0.042 && pz > -0.78 && pz < 0.14 && py < 0.10;
+
+  if (dAorta < 0.225 && pz > 0.62) {
+    // Upper aortic neck right beneath electric-blue crown
+    return 2; // indigo-cobalt collar
+  }
+  if (
+    (dLung < 0.21 && pz > 0.26) ||
+    (dArch < 0.185 && pz > 0.35) ||
+    (dCava < 0.175 && (pz > 0.25 || pz < -0.45)) ||
+    (dLow < 0.15 && pz < -0.42 && px < -0.28) ||
+    (dSide < 0.13 && Math.abs(px) > 0.55) ||
+    (dRightAtrium < 0.075 && pz > 0.10) ||
+    (dLeftAtrium < 0.095 && pz > 0.14) ||
+    (dUpperBack < 0.04 && pz > 0.36 && py > 0.0)
+  ) {
+    return 1; // royal purple / magenta / orchid
+  }
+  if (dAorta < 0.22 && pz > 0.40) {
+    return 1;
+  }
+  if ((onCrownBand || onSeptum) && rng() < 0.80) {
+    return 3; // warm golden-amber / chartreuse coronary florets
+  }
+  return 0; // velvety deep crimson / scarlet ventricles
+}
+
+/**
+ * Generates all anatomical heart assets once at startup (~55ms total on mobile).
+ */
+function generateHeartData(maxFlowers = 2600) {
+  const coreMesh = buildSurfaceNetsMesh(0.064);
+  const vessels = buildCoronaryVessels();
+
+  // Compute triangle areas on Surface Nets mesh for uniform area-weighted sampling
+  const { positions, normals, indices } = coreMesh;
+  const triCount = indices.length / 3;
+  const cdf = new Float32Array(triCount);
+  let totalArea = 0;
+
+  for (let t = 0; t < triCount; t++) {
+    const a = indices[t * 3] * 3;
+    const b = indices[t * 3 + 1] * 3;
+    const c = indices[t * 3 + 2] * 3;
+    const ux = positions[b] - positions[a];
+    const uy = positions[b + 1] - positions[a + 1];
+    const uz = positions[b + 2] - positions[a + 2];
+    const vx = positions[c] - positions[a];
+    const vy = positions[c + 1] - positions[a + 1];
+    const vz = positions[c + 2] - positions[a + 2];
+    const area = 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    totalArea += area;
+    cdf[t] = totalArea;
+  }
+
+  const rng = mulberry32(11);
+  const grid = new SpatialHash(0.048);
+
+  // Sample candidates and apply Poisson-disc spacing
+  const fPos = [];
+  const fBasis = []; // 3x3 column-major (9 floats)
+  const fMeta = []; // scale, kind, ao, seed, waveDist, gain, shade, rim
+  const target = maxFlowers;
+  const minGapBase = maxFlowers >= 2400 ? 0.056 : 0.066;
+
+  // Binary search helper on CDF
+  const pickTri = (u) => {
+    const goal = u * totalArea;
+    let lo = 0;
+    let hi = triCount - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cdf[mid] < goal) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+
+  // Exact key & rim light directions from flowers_grew.py
+  const keyDir = v3Norm([-0.50, -0.66, 0.60]);
+  const rimDir = v3Norm([0.85, 0.30, 0.25]);
+
+  const attempts = Math.min(28000, maxFlowers * 10);
+  for (let i = 0; i < attempts && fMeta.length / 8 < target; i++) {
+    const t = pickTri(rng());
+    const a = indices[t * 3] * 3;
+    const b = indices[t * 3 + 1] * 3;
+    const c = indices[t * 3 + 2] * 3;
+    let r1 = rng();
+    let r2 = rng();
+    if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+    const r0 = 1 - r1 - r2;
+
+    const px = positions[a] * r0 + positions[b] * r1 + positions[c] * r2;
+    const py = positions[a + 1] * r0 + positions[b + 1] * r1 + positions[c + 1] * r2;
+    const pz = positions[a + 2] * r0 + positions[b + 2] * r1 + positions[c + 2] * r2;
+
+    // Leave the top aortic mouth open so the glowing electric-blue crown & tunnel are unobstructed
+    if (pz > MOUTH[2] - 0.035 && Math.hypot(px - MOUTH[0], py - MOUTH[1]) < 0.145) continue;
+
+    const kind = classifyPoint(px, py, pz, rng);
+    const gap = kind === 0 ? minGapBase : kind === 3 ? minGapBase * 0.86 : minGapBase * 0.90;
+    if (!grid.canPlace(px, py, pz, gap)) continue;
+    grid.insert(px, py, pz);
+
+    const n0 = outerNormal(px, py, pz, 0.014);
+    const ao = outerAO(px, py, pz, n0[0], n0[1], n0[2]);
+    // Organic tilt jitter
+    const nJit = v3Norm([
+      n0[0] + gaussian(rng) * 0.20,
+      n0[1] + gaussian(rng) * 0.20,
+      n0[2] + gaussian(rng) * 0.20,
+    ]);
+    const basis = basisFromNormal(nJit, rng() * Math.PI * 2);
+
+    const lDot = clamp(v3Dot(n0, keyDir), 0, 1);
+    const frontFill = clamp(-n0[1], 0, 1);
+    const shade = clamp(
+      (0.18 + 0.84 * Math.pow(lDot, 1.25) + 0.20 * frontFill) * (0.14 + 0.86 * Math.pow(ao, 1.3)),
+      0,
+      1
+    );
+    const rim = Math.pow(clamp(v3Dot(n0, rimDir), 0, 1), 2.0) * (0.28 + 0.72 * ao);
+
+    const rScale = rng();
+    const scale =
+      (kind === 3 ? 0.056 : kind === 2 ? 0.068 : kind === 1 ? 0.072 : 0.078) *
+      (0.76 + 0.50 * rScale);
+
+    // Subtle lift slightly outward so curved petals hug tightly without sinking
+    const lift = scale * 0.22;
+    fPos.push(px + n0[0] * lift, py + n0[1] * lift, pz + n0[2] * lift);
+    for (let k = 0; k < 9; k++) fBasis.push(basis[k]);
+
+    // Reformation wave distance radiates downward from the aortic crown mouth
+    const dCrown = Math.hypot((px - MOUTH[0]) * 0.9, (py - MOUTH[1]) * 0.9, (pz - MOUTH[2]) * 0.65);
+    const waveDist = clamp(dCrown / 1.55 + (rng() - 0.5) * 0.08, 0, 1.15);
+    const gain = (0.42 + 0.92 * shade + 0.34 * rim) * (0.68 + 0.62 * Math.pow(rng(), 1.15));
+
+    fMeta.push(scale, kind, ao, rng(), waveDist, gain, shade, rim);
+  }
+
+  // Generate interior aortic tunnel flora for the 00:02 plunge shot!
+  const tPos = [];
+  const tBasis = [];
+  const tMeta = [];
+  const tRng = mulberry32(42);
+  const tunnelCount = 360;
+  for (let i = 0; i < tunnelCount; i++) {
+    const u = i / tunnelCount;
+    const z = MOUTH[2] - 0.08 - u * 1.15 + (tRng() - 0.5) * 0.06;
+    const ang = tRng() * Math.PI * 2;
+    const rad = 0.125 + 0.05 * tRng() + Math.pow(u, 2.2) * 0.26;
+    const px = MOUTH[0] + Math.cos(ang) * rad;
+    const py = MOUTH[1] + Math.sin(ang) * rad;
+    const nIn = v3Norm([-Math.cos(ang), -Math.sin(ang), 0.28]);
+    const basis = basisFromNormal(nIn, tRng() * Math.PI * 2);
+    const scale = 0.062 * (0.72 + 0.65 * tRng());
+    const kind = tRng() > 0.84 ? 4 : 0; // mostly deep crimson + occasional pale-blue highlight
+    tPos.push(px, py, z);
+    for (let k = 0; k < 9; k++) tBasis.push(basis[k]);
+    tMeta.push(scale, kind, 0.85, tRng(), 0.0, 0.85 + 0.45 * tRng(), 0.78, 0.35);
+  }
+
+  return {
+    coreMesh,
+    vessels,
+    flowers: {
+      count: fMeta.length / 8,
+      positions: new Float32Array(fPos),
+      bases: new Float32Array(fBasis),
+      meta: new Float32Array(fMeta),
+    },
+    tunnelFlowers: {
+      count: tMeta.length / 8,
+      positions: new Float32Array(tPos),
+      bases: new Float32Array(tBasis),
+      meta: new Float32Array(tMeta),
+    },
+  };
+}
+
+
+/**
+ * Procedural spider-lily & electric-blue crown meshes ported faithfully
+ * from flowers_grew.py: floret(), lily(), stamen(), and crown().
+ */
+
+
+const UP = [0, 0, 1];
+
+function floretFrame(k) {
+  const a = (k * Math.PI) / 3 + 0.26;
+  const out = [Math.cos(a), Math.sin(a), 0];
+  const axis = v3Norm([out[0] * 0.90, out[1] * 0.90, 0.44]);
+  const side = v3Norm(v3Cross(UP, axis));
+  const top = v3Cross(axis, side);
+  return { axis, side, top };
+}
+
+/**
+ * Generates the instanced surface spider-lily petal cluster mesh.
+ * 6 florets × 3 recurved petals = 18 curled, cupped 3D ribbon petals per cluster.
+ * Vertex attributes:
+ *   pos (vec3), norm (vec3), uv (vec2: u length 0..1, v width -1..1), pSeed (float)
+ */
+function buildSurfaceLilyMesh() {
+  const rng = mulberry32(501);
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const seeds = [];
+  const indices = [];
+
+  const segU = 7;
+  const segV = 2; // 3 verts across (left edge, cupped midrib, right edge)
+
+  for (let k = 0; k < 6; k++) {
+    const { axis, side, top } = floretFrame(k);
+    for (let p = 0; p < 3; p++) {
+      const pSeed = rng() * 6.28318;
+      const b = p * ((Math.PI * 2) / 3) + 0.30 * (k % 2) + 0.20 * gaussian(rng);
+      const aw = [
+        Math.cos(b) * side[0] + Math.sin(b) * top[0],
+        Math.cos(b) * side[1] + Math.sin(b) * top[1],
+        Math.cos(b) * side[2] + Math.sin(b) * top[2],
+      ];
+      const len = 1.48 + 0.22 * gaussian(rng);
+      const curlMax = 2.55 + 0.38 * gaussian(rng);
+      const widthMax = 0.23 + 0.04 * rng();
+
+      // Integrate centerline curve exactly like flowers_grew.py lily()
+      const spine = [];
+      let cx = axis[0] * 0.16;
+      let cy = axis[1] * 0.16;
+      let cz = axis[2] * 0.16;
+      const ds = len / segU;
+
+      for (let i = 0; i <= segU; i++) {
+        const u = i / segU;
+        const turn = curlMax * Math.pow(u, 1.08);
+        const ct = Math.cos(turn);
+        const st = Math.sin(turn);
+        const al = [
+          axis[0] * ct + aw[0] * st,
+          axis[1] * ct + aw[1] * st,
+          axis[2] * ct + aw[2] * st,
+        ];
+        const fn = [
+          axis[0] * st - aw[0] * ct,
+          axis[1] * st - aw[1] * ct,
+          axis[2] * st - aw[2] * ct,
+        ];
+        const sw = v3Cross(al, fn);
+        spine.push({ p: [cx, cy, cz], n: fn, s: sw, u });
+        cx += al[0] * ds;
+        cy += al[1] * ds;
+        cz += al[2] * ds;
+      }
+
+      const base = positions.length / 3;
+      for (let i = 0; i <= segU; i++) {
+        const { p: sp, n, s, u } = spine[i];
+        const wProfile = Math.pow(Math.sin(Math.PI * (0.05 + 0.93 * u)), 0.72) * widthMax;
+        for (let j = 0; j <= segV; j++) {
+          const v = (j / segV) * 2 - 1; // -1, 0, +1
+          const v2 = v * v;
+          const ruffle =
+            (0.055 * Math.sin(u * 19.0 + pSeed) + 0.025 * Math.sin(u * 35.0 + pSeed * 1.9)) *
+            v2 * smoothstep(0.08, 0.35, u);
+          const cup = 0.08 * wProfile * (v2 - 0.5);
+          const disp = ruffle + cup;
+          positions.push(
+            sp[0] + s[0] * (v * wProfile) + n[0] * disp,
+            sp[1] + s[1] * (v * wProfile) + n[1] * disp,
+            sp[2] + s[2] * (v * wProfile) + n[2] * disp
+          );
+          const nn = v3Norm([
+            n[0] - s[0] * (0.45 * v),
+            n[1] - s[1] * (0.45 * v),
+            n[2] - s[2] * (0.45 * v),
+          ]);
+          normals.push(nn[0], nn[1], nn[2]);
+          uvs.push(u, v);
+          seeds.push(pSeed);
+        }
+      }
+
+      const stride = segV + 1;
+      for (let i = 0; i < segU; i++) {
+        for (let j = 0; j < segV; j++) {
+          const a = base + i * stride + j;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+    }
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    seeds: new Float32Array(seeds),
+    indices: new Uint32Array(indices),
+  };
+}
+
+/**
+ * Generates instanced delicate stamen filaments + golden tip beads for surface spider lilies.
+ * 6 florets × 2 radiating stamens = 12 graceful filaments per flower cluster.
+ */
+function buildSurfaceStamenMesh() {
+  const rng = mulberry32(771);
+  const positions = [];
+  const uvs = []; // (u along filament 0..1, side -1..1)
+  const flags = []; // 0 = filament, 1 = golden anther tip
+  const indices = [];
+
+  const segU = 6;
+
+  for (let k = 0; k < 6; k++) {
+    const { axis, side, top } = floretFrame(k);
+    for (let j = 0; j < 2; j++) {
+      const b = j * Math.PI + 0.55 + gaussian(rng) * 0.3;
+      const aw = [
+        Math.cos(b) * side[0] + Math.sin(b) * top[0],
+        Math.cos(b) * side[1] + Math.sin(b) * top[1],
+        Math.cos(b) * side[2] + Math.sin(b) * top[2],
+      ];
+      const len = 1.65 + 0.28 * rng();
+      const base = positions.length / 3;
+      const hw = 0.022;
+
+      for (let i = 0; i <= segU; i++) {
+        const u = i / segU;
+        const px = axis[0] * 0.18 + len * (axis[0] * (0.86 * u - 0.10 * u * u) + aw[0] * 0.22 * Math.sin(1.9 * u));
+        const py = axis[1] * 0.18 + len * (axis[1] * (0.86 * u - 0.10 * u * u) + aw[1] * 0.22 * Math.sin(1.9 * u));
+        const pz = axis[2] * 0.18 + len * (axis[2] * (0.86 * u - 0.10 * u * u) + aw[2] * 0.22 * Math.sin(1.9 * u) + 0.62 * Math.pow(u, 2.2));
+        const w = hw * (1 - 0.35 * u);
+        positions.push(
+          px - side[0] * w, py - side[1] * w, pz - side[2] * w,
+          px + side[0] * w, py + side[1] * w, pz + side[2] * w
+        );
+        uvs.push(u, -1, u, 1);
+        flags.push(0, 0);
+        if (i < segU) {
+          const v0 = base + i * 2;
+          indices.push(v0, v0 + 1, v0 + 2, v0 + 1, v0 + 3, v0 + 2);
+        }
+      }
+
+      // Cross-quad golden anther tip at filament end
+      const tipX = axis[0] * 0.18 + len * (axis[0] * 0.76 + aw[0] * 0.22 * Math.sin(1.9));
+      const tipY = axis[1] * 0.18 + len * (axis[1] * 0.76 + aw[1] * 0.22 * Math.sin(1.9));
+      const tipZ = axis[2] * 0.18 + len * (axis[2] * 0.76 + aw[2] * 0.22 * Math.sin(1.9) + 0.62);
+      const rA = 0.056;
+      const tb = positions.length / 3;
+      positions.push(
+        tipX - side[0] * rA, tipY - side[1] * rA, tipZ - side[2] * rA,
+        tipX + side[0] * rA, tipY + side[1] * rA, tipZ + side[2] * rA,
+        tipX - top[0] * rA, tipY - top[1] * rA, tipZ + rA * 0.8,
+        tipX + top[0] * rA, tipY + top[1] * rA, tipZ + rA * 0.8
+      );
+      uvs.push(-1, -1, 1, -1, -1, 1, 1, 1);
+      flags.push(1, 1, 1, 1);
+      indices.push(tb, tb + 1, tb + 2, tb + 1, tb + 3, tb + 2);
+    }
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    uvs: new Float32Array(uvs),
+    flags: new Float32Array(flags),
+    indices: new Uint32Array(indices),
+  };
+}
+
+/**
+ * Generates the ultra-detailed Hero Electric-Blue Crown Flower
+ * matching flowers_grew.py crown(layer, ring, op) verbatim:
+ *   3 concentric rings × 36 ruffled recurved petals = 108 hero petals
+ *   3 concentric rings × 36 towering filaments + golden T-shaped anthers = 108 hero stamens
+ */
+function buildBlueCrownMeshes() {
+  const petalSpecs = [
+    { a0: 62, tn: 3.35, ln: 1.62, wd: 0.116, ring: 0.50, phase: 0.0, e0: 30, e1: 78 },
+    { a0: 74, tn: 3.05, ln: 1.72, wd: 0.106, ring: 0.44, phase: 0.5, e0: 46, e1: 82 },
+    { a0: 84, tn: 2.55, ln: 1.62, wd: 0.094, ring: 0.37, phase: 0.25, e0: 62, e1: 86 },
+  ];
+
+  const pPos = [];
+  const pNorm = [];
+  const pUV = [];     // (u, v)
+  const pMeta = [];   // (layer/2, pSeed)
+  const pIdx = [];
+
+  const sPts = [];    // stamen ribbon verts
+  const sUV = [];     // (u, side)
+  const sMeta = [];   // (layer/2, sSeed)
+  const sIdx = [];
+
+  const aCenter = []; // anther positions (108 × 3)
+  const aTang = [];   // anther T-bar direction (108 × 3)
+  const aMeta = [];   // (layer/2, seed)
+
+  const segU = 26;
+  const segV = 6;
+  const segS = 20;
+
+  for (let layer = 0; layer < 3; layer++) {
+    const sp = petalSpecs[layer];
+    const rng = mulberry32(170 + layer * 13);
+
+    for (let i = 0; i < 36; i++) {
+      const a = ((i + sp.phase + 0.22 * gaussian(rng)) * Math.PI) / 18;
+      const out = [Math.cos(a), Math.sin(a), 0];
+      const sd = [-Math.sin(a), Math.cos(a), 0];
+      const L = sp.ln * (0.86 + 0.26 * rng());
+      const aStart = (sp.a0 + 5.0 * gaussian(rng)) * (Math.PI / 180);
+      const turnTotal = sp.tn * (0.88 + 0.22 * rng());
+      const latBow = 0.16 * gaussian(rng) * L * 0.5;
+      const wdBase = sp.wd * (0.86 + 0.28 * rng());
+      const pSeed = rng() * 6.28318;
+
+      // Integrate 2D spiral profile in (r, z)
+      const spine = [];
+      let r = sp.ring;
+      let z = 0;
+      const du = L / segU;
+      for (let k = 0; k <= segU; k++) {
+        const u = k / segU;
+        const al = aStart - turnTotal * Math.pow(u, 1.55);
+        const b = latBow * Math.sin(Math.PI * u * 0.9);
+        const c = [
+          out[0] * r + sd[0] * b,
+          out[1] * r + sd[1] * b,
+          z,
+        ];
+        // Tangent in (r, z) plane
+        const tang = [out[0] * Math.cos(al), out[1] * Math.cos(al), Math.sin(al)];
+        const fn = v3Norm(v3Cross(tang, sd));
+        const wProfile = wdBase * Math.pow(Math.sin(Math.PI * (0.07 + 0.92 * u)), 0.70);
+        spine.push({ c, fn, sd, wProfile, u });
+        r += Math.cos(al) * du;
+        z += Math.sin(al) * du;
+      }
+
+      const base = pPos.length / 3;
+      for (let k = 0; k <= segU; k++) {
+        const { c, fn, wProfile, u } = spine[k];
+        for (let j = 0; j <= segV; j++) {
+          const v = (j / segV) * 2 - 1;
+          const v2 = v * v;
+          const ph = u * 30.0 + pSeed + (v > 0 ? 1.3 : 0.0);
+          const ruffle =
+            (0.026 * Math.sin(ph) + 0.014 * Math.sin(ph * 2.3 + 1.0)) *
+            v2 * Math.abs(v) * smoothstep(0.05, 0.30, u);
+          const cup = 0.28 * wProfile * (v2 - 0.5);
+          const disp = ruffle + cup;
+          pPos.push(
+            c[0] + sd[0] * (v * wProfile) + fn[0] * disp,
+            c[1] + sd[1] * (v * wProfile) + fn[1] * disp,
+            c[2] + sd[2] * (v * wProfile) + fn[2] * disp
+          );
+          const tilt = (0.052 * Math.cos(ph) * v2 + 0.6 * v) * 0.85;
+          const nn = v3Norm([
+            fn[0] - sd[0] * tilt,
+            fn[1] - sd[1] * tilt,
+            fn[2] - sd[2] * tilt,
+          ]);
+          pNorm.push(nn[0], nn[1], nn[2]);
+          pUV.push(u, v);
+          pMeta.push(layer / 2, pSeed);
+        }
+      }
+
+      const stride = segV + 1;
+      for (let k = 0; k < segU; k++) {
+        for (let j = 0; j < segV; j++) {
+          const v0 = base + k * stride + j;
+          const v1 = v0 + 1;
+          const v2 = v0 + stride;
+          const v3 = v2 + 1;
+          pIdx.push(v0, v1, v2, v1, v3, v2);
+        }
+      }
+
+      // Matching towering electric-blue stamen filament (exact flowers_grew.py ratios)
+      const sa = a + 0.05 * gaussian(rng);
+      const sOut = [Math.cos(sa), Math.sin(sa), 0];
+      const sSide = [-Math.sin(sa), Math.cos(sa), 0];
+      const sLen = 2.15 + 0.78 * rng();
+      const e0 = (sp.e0 + 7 * gaussian(rng)) * (Math.PI / 180);
+      const e1 = (sp.e1 + 6 * gaussian(rng)) * (Math.PI / 180);
+      const sSeed = rng() * 6.28318;
+      let sr = sp.ring * 0.96;
+      let sz = 0;
+      const ds = sLen / segS;
+      const sBase = sPts.length / 3;
+      let lastX = 0, lastY = 0, lastZ = 0;
+
+      for (let k = 0; k <= segS; k++) {
+        const u = k / segS;
+        const al = e0 + (e1 - e0) * Math.pow(u, 1.15);
+        const px = sOut[0] * sr;
+        const py = sOut[1] * sr;
+        const pz = sz;
+        lastX = px; lastY = py; lastZ = pz;
+        const hw = 0.025 * (1 - 0.32 * u);
+        sPts.push(
+          px - sSide[0] * hw, py - sSide[1] * hw, pz,
+          px + sSide[0] * hw, py + sSide[1] * hw, pz
+        );
+        sUV.push(u, -1, u, 1);
+        sMeta.push(layer / 2, sSeed, layer / 2, sSeed);
+        if (k < segS) {
+          const v0 = sBase + k * 2;
+          sIdx.push(v0, v0 + 1, v0 + 2, v0 + 1, v0 + 3, v0 + 2);
+        }
+        sr += Math.cos(al) * ds;
+        sz += Math.sin(al) * ds;
+      }
+
+      aCenter.push(lastX, lastY, lastZ);
+      aTang.push(sSide[0], sSide[1], 0);
+      aMeta.push(layer / 2, sSeed);
+    }
+  }
+
+  return {
+    petals: {
+      positions: new Float32Array(pPos),
+      normals: new Float32Array(pNorm),
+      uvs: new Float32Array(pUV),
+      meta: new Float32Array(pMeta),
+      indices: new Uint32Array(pIdx),
+    },
+    stamens: {
+      positions: new Float32Array(sPts),
+      uvs: new Float32Array(sUV),
+      meta: new Float32Array(sMeta),
+      indices: new Uint32Array(sIdx),
+    },
+    anthers: {
+      count: aCenter.length / 3,
+      centers: new Float32Array(aCenter),
+      tangents: new Float32Array(aTang),
+      meta: new Float32Array(aMeta),
+    },
+  };
+}
+
+/**
+ * Generates drifting atmospheric crimson/magenta/electric-blue bokeh particles
+ * (matches dust() in flowers_grew.py).
+ */
+function buildParticlesData(count = 900) {
+  const rng = mulberry32(33);
+  const pos = new Float32Array(count * 3);
+  const attr = new Float32Array(count * 4); // (size, phase, colorMix, brightness)
+  const mode = new Float32Array(count); // 0 = outer orbit, 1 = tunnel void
+
+  for (let i = 0; i < count; i++) {
+    const isVoid = i >= count * 0.65;
+    const ang = rng() * Math.PI * 2;
+    const r = isVoid ? 0.65 + 3.2 * Math.pow(rng(), 1.15) : 0.95 + 2.6 * Math.pow(rng(), 0.82);
+    const z = isVoid ? -2.2 + rng() * 5.2 : -1.55 + rng() * 3.4;
+    pos[i * 3] = Math.cos(ang) * r;
+    pos[i * 3 + 1] = Math.sin(ang) * r;
+    pos[i * 3 + 2] = z;
+
+    const size = isVoid ? 0.018 + 0.032 * rng() : 0.014 + 0.036 * Math.pow(rng(), 1.8);
+    const phase = rng();
+    const colorMix = rng(); // <0.55 crimson/rose, >=0.55 electric-blue/violet
+    const bright = 0.25 + 0.95 * Math.pow(rng(), 1.6);
+    attr[i * 4] = size;
+    attr[i * 4 + 1] = phase;
+    attr[i * 4 + 2] = colorMix;
+    attr[i * 4 + 3] = bright;
+    mode[i] = isVoid ? 1.0 : 0.0;
+  }
+
+  return { count, positions: pos, attributes: attr, mode };
+}
+
+
+/**
+ * Non-looping one-shot cinematic journey matching the reference video pacing:
+ *   0.00 - 0.28  Full majestic floral heart clearly visible from afar (aspect-ratio-fitted!)
+ *   0.28 - 0.50  Slow graceful zoom in closer & closer toward the electric-blue crown
+ *   0.50 - 0.60  Extreme macro close-up of the swirling 108-petal electric-blue crown
+ *   0.60 - 0.74  Dive / jump straight into the crimson-lined aortic throat into darkness
+ *   0.74 - 1.00  Settle smoothly inside the dark heart looking at the living, breathing
+ *                electric-blue heart-flower — NO LOOP, NO JUMP.
+ */
+
+
+
+const deg = (d) => (d * Math.PI) / 180;
+
+// Smooth 60 BPM "lub-dub" cardiac contraction (exact formula from flowers_grew.py)
+function heartbeat(elapsedSec) {
+  const ph = ((elapsedSec * 1.0) % 1 + 1) % 1;
+  const g = (c, w) => {
+    let s = 0;
+    for (let k = -1; k <= 1; k++) {
+      const d = (ph - c + k) / w;
+      s += Math.exp(-d * d);
+    }
+    return s;
+  };
+  return g(0.12, 0.075) + 0.50 * g(0.36, 0.075);
+}
+
+// Slow organic breath curve (~3.4 s per breath cycle)
+function breathCurve(elapsedSec) {
+  const x = Math.cos((2 * Math.PI * elapsedSec) / 3.4);
+  return 0.5 + 0.5 * (x + 0.12 * (1 - x * x));
+}
+
+// One-shot non-looping camera path: far full heart -> slow zoom in -> blue macro -> dive inside
+const P_KEYS = [0.00, 0.16, 0.28, 0.40, 0.50, 0.60, 0.68, 0.76, 0.88, 1.00];
+const RADIUS_LOG = makePchip(
+  P_KEYS,
+  [5.20, 4.95, 4.35, 2.35, 1.08, 0.84, 0.68, 1.56, 2.10, 2.12].map(Math.log)
+);
+const ELEV_SPLINE = makePchip(
+  P_KEYS,
+  [5.0, 5.5, 9.0, 34.0, 78.0, 87.5, 88.2, 82.0, 66.0, 62.0].map(deg)
+);
+const AZIM_SPLINE = makePchip(
+  P_KEYS,
+  [-6.5, -5.0, -7.5, 0.0, 8.0, 12.0, 14.0, 6.0, 0.0, 0.0].map(deg)
+);
+
+/**
+ * Evaluates camera & animation state.
+ * @param {number} progressRaw    Clamped 0..1 one-shot camera journey progress (never loops!)
+ * @param {number} elapsedSec     Continuous clock (keeps breathing/heartbeat/particles alive)
+ * @param {object} orbitOffset    Optional { yaw, pitch, zoom } from user drag
+ * @param {number} exitProgress   0..1 seamless zoom-in transition when user taps the button
+ * @param {number} aspect         Viewport width / height so the FULL heart fits on portrait phones!
+ */
+function evaluateTimeline(
+  progressRaw,
+  elapsedSec,
+  orbitOffset = { yaw: 0, pitch: 0, zoom: 1 },
+  exitProgress = 0,
+  aspect = 1.0
+) {
+  const p = clamp(progressRaw, 0, 1);
+  const beat = heartbeat(elapsedSec);
+  const breath = breathCurve(elapsedSec);
+
+  // Target stays centered on the WHOLE heart (including tall blue crown!) for 0.00-0.28,
+  // then smoothly lifts toward the electric-blue crown mouth during zoom-in (0.28-0.50).
+  const focusCrownIn = smoothstep(0.28, 0.50, p);
+  const plunge = smoothstep(0.56, 0.66, p) * (1.0 - smoothstep(0.71, 0.80, p));
+
+  const heroTarget = [HEART_CENTER[0], HEART_CENTER[1], 0.28];
+  const crownTarget = [MOUTH[0], MOUTH[1], MOUTH[2] + 0.05];
+  const tunnelTarget = [MOUTH[0], MOUTH[1], MOUTH[2] - 0.80 * plunge];
+  const restTarget = [MOUTH[0], MOUTH[1] + 0.05, MOUTH[2] + 0.02];
+
+  let target = v3Mix(heroTarget, crownTarget, focusCrownIn);
+  target = v3Mix(target, tunnelTarget, plunge * 0.72);
+  target = v3Mix(target, restTarget, smoothstep(0.80, 1.0, p));
+
+  // CRITICAL: fit full heart horizontally on tall portrait phones (aspect < 1.0)!
+  // Smoothly release the portrait pullback once zooming into the blue crown macro & dive.
+  const farFit = aspect < 1.0 ? clamp(0.76 / Math.max(aspect, 0.38), 1.0, 1.65) : 1.0;
+  const wideWeight = 1.0 - smoothstep(0.26, 0.52, p);
+  const aspectPullback = mix(1.0, farFit, wideWeight);
+
+  // Gentle alive breathing camera sway while admiring full heart & when resting inside
+  const heroFloat = (1.0 - smoothstep(0.26, 0.42, p)) * 0.045 * Math.sin(elapsedSec * 0.75);
+  const settleAmt = smoothstep(0.86, 1.0, p);
+  const idleDriftYaw = settleAmt * 0.055 * Math.sin(elapsedSec * 0.42);
+  const idleDriftElev = settleAmt * 0.025 * Math.sin(elapsedSec * 0.31);
+  const idleDriftRad = settleAmt * 0.04 * (breath - 0.5);
+
+  const baseRadius =
+    Math.exp(RADIUS_LOG(p)) * aspectPullback * clamp(orbitOffset.zoom, 0.65, 1.50);
+
+  // On button click, gracefully dive straight into the glowing blue flower core!
+  const exitEase = exitProgress * exitProgress * (3 - 2 * exitProgress);
+  const radius = mix(baseRadius + idleDriftRad, 0.24, exitEase);
+  const elev = clamp(ELEV_SPLINE(p) + orbitOffset.pitch + idleDriftElev, deg(-28), deg(89.0));
+  const azim = AZIM_SPLINE(p) + orbitOffset.yaw + heroFloat + idleDriftYaw;
+
+  const cosE = Math.cos(elev);
+  const eyeOffset = [
+    Math.sin(azim) * cosE * radius,
+    -Math.cos(azim) * cosE * radius,
+    Math.sin(elev) * radius,
+  ];
+  const eye = v3Add(target, eyeOffset);
+  const up = [0, Math.sin(elev) * 0.85, Math.max(0.05, Math.cos(elev))];
+
+  // Full floral heart stays vividly visible from 0.00 through zoom-in until we dive inside (0.60-0.72)
+  const globalFade = 1.0 - smoothstep(0.60, 0.72, p);
+
+  // Tunnel crimson flora surrounds the viewer during the jump/dive inside (0.52-0.76)
+  const tunnelAlpha = smoothstep(0.52, 0.60, p) * (1.0 - smoothstep(0.71, 0.80, p));
+
+  // Core heart shell stays rich beneath the flowers and fades cleanly once inside
+  const coreVisibility = 1.0 - smoothstep(0.62, 0.73, p);
+
+  const bloomFront = 1.48;
+
+  // Bold, radiant electric-blue crown right from the opening wide shot (0.265)!
+  let crownOpen = 0.88 + 0.12 * breath;
+  let crownScale = 0.265;
+  let crownGlow = 1.08 + 0.12 * beat;
+
+  if (p >= 0.58 && p < 0.72) {
+    // Shrinks gracefully into the glowing blue heart ring portal as we jump inside
+    const u = smoothstep(0.58, 0.70, p);
+    crownOpen = mix(0.95, 0.28, u);
+    crownScale = mix(0.265, 0.122, u);
+    crownGlow = mix(1.12, 1.52, u);
+  } else if (p >= 0.72) {
+    // Blossoms radiantly open inside the dark heart chamber forever
+    const u = smoothstep(0.72, 0.88, p);
+    crownOpen = mix(0.28, 0.92 + 0.08 * breath, u);
+    crownScale = mix(0.122, 0.242, u);
+    crownGlow = mix(1.52, 1.26 + 0.16 * beat, u);
+  }
+
+  crownGlow += exitEase * 1.4;
+
+  const voidBlend = smoothstep(0.60, 0.74, p);
+  const heartGlow = 1.0 - smoothstep(0.46, 0.64, p);
+  const soloBlue = smoothstep(0.66, 0.78, p);
+
+  return {
+    t: (elapsedSec * 0.1) % 1.0,
+    beat,
+    breath,
+    eye,
+    target,
+    up,
+    fovDeg: mix(mix(40.0, 46.0, plunge), 54.0, exitEase),
+    globalFade: clamp(globalFade, 0, 1),
+    tunnelAlpha: clamp(tunnelAlpha, 0, 1),
+    coreVisibility: clamp(coreVisibility, 0, 1),
+    bloomFront,
+    crownOpen,
+    crownGlow,
+    crownScale,
+    voidBlend,
+    heartGlow: clamp(heartGlow, 0, 1),
+    soloBlue,
+    bloomTight: mix(0.36, 0.28 + 0.25 * exitEase, voidBlend),
+    bloomWide: mix(0.48, 0.40 + 0.35 * exitEase, voidBlend),
+  };
+}
+
+
+/**
+ * HDR multi-pass WebGL2 rendering engine for Floral Heart.
+ *
+ * Pipeline:
+ *   1. Atmospheric radial crimson + electric-blue backdrop
+ *   2. Dark sculptural anatomical heart core (Surface Nets mesh)
+ *   3. Instanced surface spider lilies (~46,800+ curved 3D petals!)
+ *   4. Interior aortic tunnel flora for the 00:02 plunge shot
+ *   5. Pulsing epicardial coronary vessels
+ *   6. Hero 108-petal iridescent silk electric-blue crown flower
+ *   7. Instanced surface stamens + golden anthers & hero blue crown filaments
+ *   8. Glowing T-shaped golden-amber crown anthers
+ *   9. Breathing bokeh dust particles
+ *  10. Dual-level separable Gaussian HDR bloom (1/4 res tight + 1/16 res wide)
+ *  11. Filmic tone mapping + radial vignette + anti-banding film grain
+ */
+
+
+
+function compileShader(gl, type, source, name) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, source);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const info = gl.getShaderInfoLog(s);
+    gl.deleteShader(s);
+    throw new Error(`Shader compile error [${name}]: ${info}`);
+  }
+  return s;
+}
+
+function createProgram(gl, vertSrc, fragSrc, name) {
+  const p = gl.createProgram();
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vertSrc, `${name}.vert`);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fragSrc, `${name}.frag`);
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const info = gl.getProgramInfoLog(p);
+    gl.deleteProgram(p);
+    throw new Error(`Program link error [${name}]: ${info}`);
+  }
+  return p;
+}
+
+function createTarget(gl, w, h, internalFmt, fmt, type, withDepth = false) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, fmt, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+
+  let depth = null;
+  if (withDepth) {
+    depth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+  }
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { fbo, tex, depth, w, h };
+}
+
+function deleteTarget(gl, t) {
+  if (!t) return;
+  gl.deleteFramebuffer(t.fbo);
+  gl.deleteTexture(t.tex);
+  if (t.depth) gl.deleteRenderbuffer(t.depth);
+}
+
+function projectToScreenUv(vp, p) {
+  const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
+  const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+  const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+  if (w <= 0.001) return [0.5, 0.5];
+  return [(x / w) * 0.5 + 0.5, (y / w) * 0.5 + 0.5];
+}
+
+class FloralHeartRenderer {
+  constructor(canvas, shaders, heartData, lilyMesh, stamenMesh, crownMeshes, particles) {
+    this.canvas = canvas;
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: true,
+      powerPreference: 'high-performance',
+      depth: true,
+      stencil: false,
+      preserveDrawingBuffer: false,
+    });
+    if (!gl) {
+      throw new Error('WebGL2 is required to render Floral Heart.');
+    }
+    this.gl = gl;
+    this.hasFloatFbo = !!(
+      gl.getExtension('EXT_color_buffer_float') ||
+      gl.getExtension('EXT_color_buffer_half_float')
+    );
+    this.hasHalfFloatLinear = true; // RGBA16F is always linear-filterable in WebGL2 core
+
+    // Compile shader programs
+    this.progBackdrop = createProgram(gl, shaders.fullscreenVert, shaders.backdropFrag, 'backdrop');
+    this.progCore = createProgram(gl, shaders.coreVert, shaders.coreFrag, 'core');
+    this.progLily = createProgram(gl, shaders.lilyVert, shaders.lilyFrag, 'lily');
+    this.progCrown = createProgram(gl, shaders.crownVert, shaders.crownFrag, 'crown');
+    this.progStamen = createProgram(gl, shaders.stamenVert, shaders.stamenFrag, 'stamen');
+    this.progAnther = createProgram(gl, shaders.antherVert, shaders.antherFrag, 'anther');
+    this.progSurfaceStamen = createProgram(gl, shaders.surfaceStamenVert, shaders.surfaceStamenFrag, 'surfaceStamen');
+    this.progVessel = createProgram(gl, shaders.vesselVert, shaders.vesselFrag, 'vessel');
+    this.progParticle = createProgram(gl, shaders.particleVert, shaders.particleFrag, 'particle');
+    this.progBloomExtract = createProgram(gl, shaders.fullscreenVert, shaders.bloomExtractFrag, 'bloomExtract');
+    this.progBloomBlur = createProgram(gl, shaders.fullscreenVert, shaders.bloomBlurFrag, 'bloomBlur');
+    this.progComposite = createProgram(gl, shaders.fullscreenVert, shaders.compositeFrag, 'composite');
+
+    // Cache uniform locations helper
+    this.uniforms = new Map();
+    this._uploadGeometry(heartData, lilyMesh, stamenMesh, crownMeshes, particles);
+
+    this.width = 1;
+    this.height = 1;
+    this.targets = {};
+    this.emptyVao = gl.createVertexArray();
+  }
+
+  _u(prog, name) {
+    let map = this.uniforms.get(prog);
+    if (!map) {
+      map = new Map();
+      this.uniforms.set(prog, map);
+    }
+    if (!map.has(name)) {
+      map.set(name, this.gl.getUniformLocation(prog, name));
+    }
+    return map.get(name);
+  }
+
+  _makeVbo(target, data) {
+    const gl = this.gl;
+    const b = gl.createBuffer();
+    gl.bindBuffer(target, b);
+    gl.bufferData(target, data, gl.STATIC_DRAW);
+    return b;
+  }
+
+  _uploadFlowerInstances(flowerData) {
+    const gl = this.gl;
+    const posBuf = this._makeVbo(gl.ARRAY_BUFFER, flowerData.positions);
+    const basisBuf = this._makeVbo(gl.ARRAY_BUFFER, flowerData.bases);
+    const metaBuf = this._makeVbo(gl.ARRAY_BUFFER, flowerData.meta);
+    return { count: flowerData.count, posBuf, basisBuf, metaBuf };
+  }
+
+  _bindFlowerInstanceAttribs(vao, inst, startLoc) {
+    const gl = this.gl;
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst.posBuf);
+    gl.enableVertexAttribArray(startLoc);
+    gl.vertexAttribPointer(startLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(startLoc, 1);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst.basisBuf);
+    for (let k = 0; k < 3; k++) {
+      const loc = startLoc + 1 + k;
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 36, k * 12);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst.metaBuf);
+    gl.enableVertexAttribArray(startLoc + 4);
+    gl.vertexAttribPointer(startLoc + 4, 4, gl.FLOAT, false, 32, 0);
+    gl.vertexAttribDivisor(startLoc + 4, 1);
+    gl.enableVertexAttribArray(startLoc + 5);
+    gl.vertexAttribPointer(startLoc + 5, 4, gl.FLOAT, false, 32, 16);
+    gl.vertexAttribDivisor(startLoc + 5, 1);
+  }
+
+  _uploadGeometry(heartData, lilyMesh, stamenMesh, crownMeshes, particles) {
+    const gl = this.gl;
+
+    // 1. Heart core mesh
+    this.coreVao = gl.createVertexArray();
+    gl.bindVertexArray(this.coreVao);
+    this._makeVbo(gl.ARRAY_BUFFER, heartData.coreMesh.positions);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, heartData.coreMesh.normals);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, heartData.coreMesh.ao);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ELEMENT_ARRAY_BUFFER, heartData.coreMesh.indices);
+    this.coreIndexCount = heartData.coreMesh.indices.length;
+    gl.bindVertexArray(null);
+
+    // 2. Coronary vessels
+    this.vesselVao = gl.createVertexArray();
+    gl.bindVertexArray(this.vesselVao);
+    this._makeVbo(gl.ARRAY_BUFFER, heartData.vessels.positions);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, heartData.vessels.uvs);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, heartData.vessels.meta);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ELEMENT_ARRAY_BUFFER, heartData.vessels.indices);
+    this.vesselIndexCount = heartData.vessels.indices.length;
+    gl.bindVertexArray(null);
+
+    // 3. Instanced surface spider lilies (petals)
+    this.heartInst = this._uploadFlowerInstances(heartData.flowers);
+    this.tunnelInst = this._uploadFlowerInstances(heartData.tunnelFlowers);
+
+    const lilyPosBuf = this._makeVbo(gl.ARRAY_BUFFER, lilyMesh.positions);
+    const lilyNormBuf = this._makeVbo(gl.ARRAY_BUFFER, lilyMesh.normals);
+    const lilyUvBuf = this._makeVbo(gl.ARRAY_BUFFER, lilyMesh.uvs);
+    const lilySeedBuf = this._makeVbo(gl.ARRAY_BUFFER, lilyMesh.seeds);
+    const lilyIdxBuf = this._makeVbo(gl.ELEMENT_ARRAY_BUFFER, lilyMesh.indices);
+    this.lilyIndexCount = lilyMesh.indices.length;
+
+    const buildLilyVao = (inst) => {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, lilyPosBuf);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, lilyNormBuf);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, lilyUvBuf);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, lilySeedBuf);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lilyIdxBuf);
+      this._bindFlowerInstanceAttribs(vao, inst, 4);
+      gl.bindVertexArray(null);
+      return vao;
+    };
+    this.lilyHeartVao = buildLilyVao(this.heartInst);
+    this.lilyTunnelVao = buildLilyVao(this.tunnelInst);
+
+    // 4. Instanced surface stamens + golden anthers
+    this.surfaceStamenVao = gl.createVertexArray();
+    gl.bindVertexArray(this.surfaceStamenVao);
+    this._makeVbo(gl.ARRAY_BUFFER, stamenMesh.positions);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, stamenMesh.uvs);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, stamenMesh.flags);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ELEMENT_ARRAY_BUFFER, stamenMesh.indices);
+    this.surfaceStamenIndexCount = stamenMesh.indices.length;
+    this._bindFlowerInstanceAttribs(this.surfaceStamenVao, this.heartInst, 3);
+    gl.bindVertexArray(null);
+
+    // 5. Hero electric-blue crown petals (108 ultra-high-res ruffled petals)
+    this.crownVao = gl.createVertexArray();
+    gl.bindVertexArray(this.crownVao);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.petals.positions);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.petals.normals);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.petals.uvs);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.petals.meta);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ELEMENT_ARRAY_BUFFER, crownMeshes.petals.indices);
+    this.crownIndexCount = crownMeshes.petals.indices.length;
+    gl.bindVertexArray(null);
+
+    // 6. Hero towering electric-blue crown filaments
+    this.crownStamenVao = gl.createVertexArray();
+    gl.bindVertexArray(this.crownStamenVao);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.stamens.positions);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.stamens.uvs);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.stamens.meta);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ELEMENT_ARRAY_BUFFER, crownMeshes.stamens.indices);
+    this.crownStamenIndexCount = crownMeshes.stamens.indices.length;
+    gl.bindVertexArray(null);
+
+    // Unit quad for billboards (anthers & bokeh particles)
+    const quadCorners = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+    const quadBuf = this._makeVbo(gl.ARRAY_BUFFER, quadCorners);
+
+    // 7. Hero golden-amber crown anthers (108 instanced billboards)
+    this.antherVao = gl.createVertexArray();
+    gl.bindVertexArray(this.antherVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.anthers.centers);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(1, 1);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.anthers.tangents);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(2, 1);
+    this._makeVbo(gl.ARRAY_BUFFER, crownMeshes.anthers.meta);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(3, 1);
+    this.antherCount = crownMeshes.anthers.count;
+    gl.bindVertexArray(null);
+
+    // 8. Floating atmospheric particles (instanced billboards)
+    this.particleVao = gl.createVertexArray();
+    gl.bindVertexArray(this.particleVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this._makeVbo(gl.ARRAY_BUFFER, particles.positions);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(1, 1);
+    this._makeVbo(gl.ARRAY_BUFFER, particles.attributes);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(2, 1);
+    this._makeVbo(gl.ARRAY_BUFFER, particles.mode);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(3, 1);
+    this.particleCount = particles.count;
+
+    gl.bindVertexArray(null);
+  }
+
+  resize(width, height) {
+    const w = Math.max(128, Math.floor(width));
+    const h = Math.max(128, Math.floor(height));
+    if (w === this.width && h === this.height && this.targets.scene) return;
+    this.width = w;
+    this.height = h;
+    this.canvas.width = w;
+    this.canvas.height = h;
+
+    const gl = this.gl;
+    Object.values(this.targets).forEach((t) => deleteTarget(gl, t));
+
+    const useHalfFloat = this.hasFloatFbo && this.hasHalfFloatLinear;
+    const internalFmt = useHalfFloat ? gl.RGBA16F : gl.RGBA8;
+    const type = useHalfFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+
+    const q4w = Math.max(32, Math.floor(w / 4));
+    const q4h = Math.max(32, Math.floor(h / 4));
+    const q16w = Math.max(16, Math.floor(w / 12));
+    const q16h = Math.max(16, Math.floor(h / 12));
+
+    this.targets = {
+      scene: createTarget(gl, w, h, internalFmt, gl.RGBA, type, true),
+      tightA: createTarget(gl, q4w, q4h, internalFmt, gl.RGBA, type, false),
+      tightB: createTarget(gl, q4w, q4h, internalFmt, gl.RGBA, type, false),
+      wideA: createTarget(gl, q16w, q16h, internalFmt, gl.RGBA, type, false),
+      wideB: createTarget(gl, q16w, q16h, internalFmt, gl.RGBA, type, false),
+    };
+  }
+
+  render(state, elapsedSec) {
+    const gl = this.gl;
+    const { width: w, height: h, targets } = this;
+    if (!targets.scene) return;
+
+    const aspect = w / h;
+    const view = mat4LookAt(state.eye, state.target, state.up);
+    const proj = mat4Perspective((state.fovDeg * Math.PI) / 180, aspect, 0.08, 28.0);
+    const vp = mat4Mul(proj, view);
+
+    // Camera right & up vectors in world space (row 0 & row 1 of view matrix)
+    const camRight = v3Norm([view[0], view[4], view[8]]);
+    const camUp = v3Norm([view[1], view[5], view[9]]);
+
+    const heartScreen = projectToScreenUv(vp, HEART_CENTER);
+    const crownScreen = projectToScreenUv(vp, [MOUTH[0], MOUTH[1], MOUTH[2] + 0.14]);
+    const crownPos = [MOUTH[0], MOUTH[1], MOUTH[2] - 0.03];
+
+    // ---- PASS 1: HDR Scene Framebuffer ----
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.scene.fbo);
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.0018, 0.0016, 0.0055, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // 1a. Atmospheric Backdrop
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.useProgram(this.progBackdrop);
+    gl.uniform2f(this._u(this.progBackdrop, 'uResolution'), w, h);
+    gl.uniform2f(this._u(this.progBackdrop, 'uHeartScreen'), heartScreen[0], heartScreen[1]);
+    gl.uniform2f(this._u(this.progBackdrop, 'uCrownScreen'), crownScreen[0], crownScreen[1]);
+    gl.uniform1f(this._u(this.progBackdrop, 'uHeartScale'), 0.42 * (4.0 / Math.max(1.2, Math.hypot(
+      state.eye[0] - HEART_CENTER[0],
+      state.eye[1] - HEART_CENTER[1],
+      state.eye[2] - HEART_CENTER[2]
+    ))));
+    gl.uniform1f(this._u(this.progBackdrop, 'uBreath'), state.breath);
+    gl.uniform1f(this._u(this.progBackdrop, 'uBeat'), state.beat);
+    gl.uniform1f(this._u(this.progBackdrop, 'uHeartGlow'), state.heartGlow);
+    gl.uniform1f(this._u(this.progBackdrop, 'uSoloBlue'), state.soloBlue);
+    gl.bindVertexArray(this.emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 1b. Opaque 3D Geometry
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.disable(gl.CULL_FACE);
+
+    // Dark sculptural heart core
+    if (state.coreVisibility > 0.01) {
+      gl.useProgram(this.progCore);
+      gl.uniformMatrix4fv(this._u(this.progCore, 'uViewProj'), false, vp);
+      gl.uniform1f(this._u(this.progCore, 'uTime'), elapsedSec);
+      gl.uniform1f(this._u(this.progCore, 'uBeat'), state.beat);
+      gl.uniform1f(this._u(this.progCore, 'uBreath'), state.breath);
+      gl.uniform3f(this._u(this.progCore, 'uCameraPos'), state.eye[0], state.eye[1], state.eye[2]);
+      gl.uniform1f(this._u(this.progCore, 'uCoreVisibility'), state.coreVisibility);
+      gl.bindVertexArray(this.coreVao);
+      gl.drawElements(gl.TRIANGLES, this.coreIndexCount, gl.UNSIGNED_INT, 0);
+    }
+
+    // Surface spider-lily petal clusters (46,800+ curved 3D petals!)
+    if (state.globalFade > 0.01 && state.bloomFront > -0.22) {
+      gl.useProgram(this.progLily);
+      gl.uniformMatrix4fv(this._u(this.progLily, 'uViewProj'), false, vp);
+      gl.uniform1f(this._u(this.progLily, 'uTime'), elapsedSec);
+      gl.uniform1f(this._u(this.progLily, 'uBeat'), state.beat);
+      gl.uniform1f(this._u(this.progLily, 'uBreath'), state.breath);
+      gl.uniform1f(this._u(this.progLily, 'uBloomFront'), state.bloomFront);
+      gl.uniform1f(this._u(this.progLily, 'uGlobalFade'), state.globalFade);
+      gl.uniform1f(this._u(this.progLily, 'uIsTunnel'), 0.0);
+      gl.uniform3f(this._u(this.progLily, 'uCameraPos'), state.eye[0], state.eye[1], state.eye[2]);
+      gl.bindVertexArray(this.lilyHeartVao);
+      gl.drawElementsInstanced(gl.TRIANGLES, this.lilyIndexCount, gl.UNSIGNED_INT, 0, this.heartInst.count);
+    }
+
+    // Aortic tunnel flora for the 00:02 plunge shot
+    if (state.tunnelAlpha > 0.01) {
+      gl.useProgram(this.progLily);
+      gl.uniformMatrix4fv(this._u(this.progLily, 'uViewProj'), false, vp);
+      gl.uniform1f(this._u(this.progLily, 'uTime'), elapsedSec);
+      gl.uniform1f(this._u(this.progLily, 'uBeat'), state.beat);
+      gl.uniform1f(this._u(this.progLily, 'uBreath'), state.breath);
+      gl.uniform1f(this._u(this.progLily, 'uBloomFront'), 1.5);
+      gl.uniform1f(this._u(this.progLily, 'uGlobalFade'), state.tunnelAlpha);
+      gl.uniform1f(this._u(this.progLily, 'uIsTunnel'), 1.0);
+      gl.uniform3f(this._u(this.progLily, 'uCameraPos'), state.eye[0], state.eye[1], state.eye[2]);
+      gl.bindVertexArray(this.lilyTunnelVao);
+      gl.drawElementsInstanced(gl.TRIANGLES, this.lilyIndexCount, gl.UNSIGNED_INT, 0, this.tunnelInst.count);
+    }
+
+    // Hero electric-blue crown flower (108 iridescent silk petals!)
+    gl.useProgram(this.progCrown);
+    gl.uniformMatrix4fv(this._u(this.progCrown, 'uViewProj'), false, vp);
+    gl.uniform1f(this._u(this.progCrown, 'uTime'), elapsedSec);
+    gl.uniform1f(this._u(this.progCrown, 'uBreath'), state.breath);
+    gl.uniform1f(this._u(this.progCrown, 'uBeat'), state.beat);
+    gl.uniform1f(this._u(this.progCrown, 'uCrownOpen'), state.crownOpen);
+    gl.uniform1f(this._u(this.progCrown, 'uCrownScale'), state.crownScale);
+    gl.uniform1f(this._u(this.progCrown, 'uCrownGlow'), state.crownGlow);
+    gl.uniform3f(this._u(this.progCrown, 'uCrownPos'), crownPos[0], crownPos[1], crownPos[2]);
+    gl.uniform3f(this._u(this.progCrown, 'uCameraPos'), state.eye[0], state.eye[1], state.eye[2]);
+    gl.bindVertexArray(this.crownVao);
+    gl.drawElements(gl.TRIANGLES, this.crownIndexCount, gl.UNSIGNED_INT, 0);
+
+    // 1c. Luminous Additive Filaments, Vessels, Anthers & Bokeh Particles
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.depthMask(false);
+
+    // Pulsing branching coronary vessels
+    if (state.globalFade > 0.01 && state.bloomFront > -0.15) {
+      gl.useProgram(this.progVessel);
+      gl.uniformMatrix4fv(this._u(this.progVessel, 'uViewProj'), false, vp);
+      gl.uniform1f(this._u(this.progVessel, 'uBeat'), state.beat);
+      gl.uniform1f(this._u(this.progVessel, 'uBreath'), state.breath);
+      gl.uniform1f(this._u(this.progVessel, 'uBloomFront'), state.bloomFront + 0.08);
+      gl.uniform1f(this._u(this.progVessel, 'uGlobalFade'), state.globalFade);
+      gl.bindVertexArray(this.vesselVao);
+      gl.drawElements(gl.TRIANGLES, this.vesselIndexCount, gl.UNSIGNED_INT, 0);
+    }
+
+    // Surface lily stamens + tiny golden beads
+    if (state.globalFade > 0.01 && state.bloomFront > -0.18) {
+      gl.useProgram(this.progSurfaceStamen);
+      gl.uniformMatrix4fv(this._u(this.progSurfaceStamen, 'uViewProj'), false, vp);
+      gl.uniform1f(this._u(this.progSurfaceStamen, 'uTime'), elapsedSec);
+      gl.uniform1f(this._u(this.progSurfaceStamen, 'uBeat'), state.beat);
+      gl.uniform1f(this._u(this.progSurfaceStamen, 'uBreath'), state.breath);
+      gl.uniform1f(this._u(this.progSurfaceStamen, 'uBloomFront'), state.bloomFront);
+      gl.uniform1f(this._u(this.progSurfaceStamen, 'uGlobalFade'), state.globalFade);
+      gl.bindVertexArray(this.surfaceStamenVao);
+      gl.drawElementsInstanced(gl.TRIANGLES, this.surfaceStamenIndexCount, gl.UNSIGNED_INT, 0, this.heartInst.count);
+    }
+
+    // Hero towering electric-blue crown filaments
+    gl.useProgram(this.progStamen);
+    gl.uniformMatrix4fv(this._u(this.progStamen, 'uViewProj'), false, vp);
+    gl.uniform1f(this._u(this.progStamen, 'uTime'), elapsedSec);
+    gl.uniform1f(this._u(this.progStamen, 'uBreath'), state.breath);
+    gl.uniform1f(this._u(this.progStamen, 'uCrownOpen'), state.crownOpen);
+    gl.uniform1f(this._u(this.progStamen, 'uCrownScale'), state.crownScale);
+    gl.uniform3f(this._u(this.progStamen, 'uCrownPos'), crownPos[0], crownPos[1], crownPos[2]);
+    gl.uniform1f(this._u(this.progStamen, 'uBeat'), state.beat);
+    gl.uniform1f(this._u(this.progStamen, 'uCrownGlow'), state.crownGlow);
+    gl.bindVertexArray(this.crownStamenVao);
+    gl.drawElements(gl.TRIANGLES, this.crownStamenIndexCount, gl.UNSIGNED_INT, 0);
+
+    // Hero golden-amber T-shaped anthers
+    gl.useProgram(this.progAnther);
+    gl.uniformMatrix4fv(this._u(this.progAnther, 'uViewProj'), false, vp);
+    gl.uniform3f(this._u(this.progAnther, 'uCamRight'), camRight[0], camRight[1], camRight[2]);
+    gl.uniform3f(this._u(this.progAnther, 'uCamUp'), camUp[0], camUp[1], camUp[2]);
+    gl.uniform1f(this._u(this.progAnther, 'uTime'), elapsedSec);
+    gl.uniform1f(this._u(this.progAnther, 'uBreath'), state.breath);
+    gl.uniform1f(this._u(this.progAnther, 'uCrownOpen'), state.crownOpen);
+    gl.uniform1f(this._u(this.progAnther, 'uCrownScale'), state.crownScale);
+    gl.uniform3f(this._u(this.progAnther, 'uCrownPos'), crownPos[0], crownPos[1], crownPos[2]);
+    gl.uniform1f(this._u(this.progAnther, 'uBeat'), state.beat);
+    gl.uniform1f(this._u(this.progAnther, 'uCrownGlow'), state.crownGlow);
+    gl.bindVertexArray(this.antherVao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.antherCount);
+
+    // Breathing atmospheric bokeh particles
+    gl.useProgram(this.progParticle);
+    gl.uniformMatrix4fv(this._u(this.progParticle, 'uViewProj'), false, vp);
+    gl.uniform3f(this._u(this.progParticle, 'uCamRight'), camRight[0], camRight[1], camRight[2]);
+    gl.uniform3f(this._u(this.progParticle, 'uCamUp'), camUp[0], camUp[1], camUp[2]);
+    gl.uniform1f(this._u(this.progParticle, 'uTimeNorm'), state.t);
+    gl.uniform1f(this._u(this.progParticle, 'uBreath'), state.breath);
+    gl.uniform1f(this._u(this.progParticle, 'uVoidBlend'), state.voidBlend);
+    gl.bindVertexArray(this.particleVao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.particleCount);
+
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+
+    // ---- PASS 2: Dual-Level Separable HDR Bloom ----
+    gl.bindVertexArray(this.emptyVao);
+
+    // Extract bright regions into tight bloom target
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.tightA.fbo);
+    gl.viewport(0, 0, targets.tightA.w, targets.tightA.h);
+    gl.useProgram(this.progBloomExtract);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, targets.scene.tex);
+    gl.uniform1i(this._u(this.progBloomExtract, 'uScene'), 0);
+    gl.uniform1f(this._u(this.progBloomExtract, 'uThreshold'), 0.42);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Tight bloom H + V blur
+    this._blurPair(targets.tightA, targets.tightB, 1.35);
+
+    // Wide bloom downsample & multi-pass blur
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.wideA.fbo);
+    gl.viewport(0, 0, targets.wideA.w, targets.wideA.h);
+    gl.useProgram(this.progBloomBlur);
+    gl.bindTexture(gl.TEXTURE_2D, targets.tightA.tex);
+    gl.uniform1i(this._u(this.progBloomBlur, 'uTex'), 0);
+    gl.uniform2f(this._u(this.progBloomBlur, 'uDirection'), 1.0 / targets.wideA.w, 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this._blurPair(targets.wideA, targets.wideB, 1.75);
+    this._blurPair(targets.wideA, targets.wideB, 2.35);
+
+    // ---- PASS 3: Final Filmic Composite ----
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(this.progComposite);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, targets.scene.tex);
+    gl.uniform1i(this._u(this.progComposite, 'uScene'), 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, targets.tightA.tex);
+    gl.uniform1i(this._u(this.progComposite, 'uBloomTight'), 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, targets.wideA.tex);
+    gl.uniform1i(this._u(this.progComposite, 'uBloomWide'), 2);
+    gl.uniform1f(this._u(this.progComposite, 'uGainTight'), state.bloomTight);
+    gl.uniform1f(this._u(this.progComposite, 'uGainWide'), state.bloomWide);
+    gl.uniform1f(this._u(this.progComposite, 'uExposure'), 1.24);
+    gl.uniform1f(this._u(this.progComposite, 'uTime'), elapsedSec);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindVertexArray(null);
+  }
+
+  _blurPair(src, tmp, spread) {
+    const gl = this.gl;
+    gl.useProgram(this.progBloomBlur);
+    gl.uniform1i(this._u(this.progBloomBlur, 'uTex'), 0);
+
+    // Horizontal pass: src -> tmp
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tmp.fbo);
+    gl.viewport(0, 0, tmp.w, tmp.h);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    gl.uniform2f(this._u(this.progBloomBlur, 'uDirection'), spread / tmp.w, 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Vertical pass: tmp -> src
+    gl.bindFramebuffer(gl.FRAMEBUFFER, src.fbo);
+    gl.viewport(0, 0, src.w, src.h);
+    gl.bindTexture(gl.TEXTURE_2D, tmp.tex);
+    gl.uniform2f(this._u(this.progBloomBlur, 'uDirection'), 0.0, spread / src.h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  dispose() {
+    const gl = this.gl;
+    Object.values(this.targets).forEach((t) => deleteTarget(gl, t));
+  }
+}
+
+
+/**
+ * Floral Heart — main entry point.
+ * Non-looping cinematic journey that ends smoothly inside the dark heart,
+ * keeps the glowing blue heart-flower breathing forever, and reveals a
+ * minimal button that seamlessly zooms/crossfades to the configured second link.
+ */
+
+
+
+
+
+
+const INLINE_SHADERS = {"fullscreenVert":"#version 300 es\nprecision highp float;\n\nout vec2 vUv;\n\nvoid main() {\n  vec2 pos = vec2(\n    (gl_VertexID == 1) ? 3.0 : -1.0,\n    (gl_VertexID == 2) ? 3.0 : -1.0\n  );\n  vUv = pos * 0.5 + 0.5;\n  gl_Position = vec4(pos, 0.9999, 1.0);\n}\n","backdropFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nout vec4 fragColor;\n\nuniform vec2 uResolution;\nuniform vec2 uHeartScreen;\nuniform vec2 uCrownScreen;\nuniform float uHeartScale;\nuniform float uBreath;\nuniform float uBeat;\nuniform float uHeartGlow;\nuniform float uSoloBlue;\n\nvoid main() {\n  vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);\n  vec2 p = (vUv - 0.5) * aspect;\n\n  // Deep obsidian-navy night canvas from flowers_grew.py NIGHT = (0.0016, 0.0016, 0.0050)\n  vec3 col = vec3(0.0018, 0.0016, 0.0055);\n\n  // Soft crimson atmospheric aura behind the heart body\n  vec2 hOff = (vUv - uHeartScreen) * aspect;\n  float rH = length(vec2(hOff.x, hOff.y * 0.86));\n  float radH = max(uHeartScale, 0.16);\n  float glowRed = exp(-pow(rH / (radH * 1.55), 2.0)) * 0.82 + exp(-pow(rH / (radH * 0.82), 2.0)) * 1.15;\n  float breathK = (0.72 + 0.42 * uBreath + 0.25 * uBeat) * uHeartGlow;\n  col += vec3(0.115, 0.008, 0.026) * glowRed * breathK;\n\n  // Soft electric-blue atmospheric halo around the upper crown flower\n  vec2 cOff = (vUv - uCrownScreen) * aspect;\n  float rC = length(cOff);\n  float glowBlue = exp(-pow(rC / (radH * 0.78), 2.0)) * 1.05 + exp(-pow(rC / (radH * 1.55), 2.0)) * 0.40;\n  col += vec3(0.010, 0.038, 0.185) * glowBlue * breathK;\n\n  // Lone glowing blue heart-like halo in the void (00:03–00:05)\n  float rSolo = length(p);\n  float soloAura = exp(-pow(rSolo / 0.22, 2.0)) * 0.65 + exp(-pow(rSolo / 0.52, 2.0)) * 0.30;\n  col += vec3(0.010, 0.042, 0.210) * soloAura * uSoloBlue * (0.75 + 0.75 * uBeat);\n\n  fragColor = vec4(col, 1.0);\n}\n","coreVert":"#version 300 es\nprecision highp float;\n\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec3 aNormal;\nlayout(location = 2) in float aAo;\n\nuniform mat4 uViewProj;\nuniform float uTime;\nuniform float uBeat;\nuniform float uBreath;\n\nout vec3 vWorldPos;\nout vec3 vNormal;\nout float vAo;\n\nconst vec3 HEART_CENTER = vec3(0.02, -0.02, 0.06);\n\nvoid main() {\n  // Subtle organic lub-dub contraction on lower ventricles (matches flowers_grew.py beat())\n  vec3 rel = aPosition - HEART_CENTER;\n  float vMask = 1.0 - smoothstep(0.18, 0.62, rel.z);\n  float squeeze = uBeat * vMask;\n  vec3 pos = HEART_CENTER + rel * (1.0 - vec3(0.052, 0.052, 0.022) * squeeze);\n  // Subtle gentle breathing expansion\n  pos = HEART_CENTER + (pos - HEART_CENTER) * (1.0 + 0.024 * (uBreath - 0.5));\n\n  vWorldPos = pos;\n  vNormal = normalize(aNormal);\n  vAo = aAo;\n  gl_Position = uViewProj * vec4(pos, 1.0);\n}\n","coreFrag":"#version 300 es\nprecision highp float;\n\nin vec3 vWorldPos;\nin vec3 vNormal;\nin float vAo;\n\nout vec4 fragColor;\n\nuniform vec3 uCameraPos;\nuniform float uCoreVisibility;\nuniform float uBeat;\n\nconst vec3 KEY_DIR = normalize(vec3(-0.50, -0.66, 0.60));\nconst vec3 RIM_DIR = normalize(vec3(0.85, 0.30, 0.25));\n\nvoid main() {\n  vec3 n = normalize(vNormal);\n  vec3 v = normalize(uCameraPos - vWorldPos);\n  float ndl = max(dot(n, KEY_DIR), 0.0);\n  float rim = pow(clamp(1.0 - abs(dot(n, v)), 0.0, 1.0), 2.8);\n  float rimLight = pow(max(dot(n, RIM_DIR), 0.0), 2.2);\n\n  // Rich dark velvety ruby-violet core so zero harsh holes appear between petals from afar\n  vec3 baseCol = mix(vec3(0.022, 0.001, 0.005), vec3(0.14, 0.006, 0.022), vAo);\n  float upperViolet = smoothstep(0.12, 0.62, vWorldPos.z);\n  baseCol = mix(baseCol, vec3(0.068, 0.012, 0.098), upperViolet * 0.68);\n\n  vec3 col = baseCol * (0.38 + 0.92 * ndl) * (0.72 + 0.45 * uCoreVisibility);\n  col += vec3(0.015, 0.045, 0.145) * rim * (0.35 + 0.55 * uBeat) * uCoreVisibility;\n  col += vec3(0.06, 0.012, 0.10) * rimLight * 0.45 * uCoreVisibility;\n\n  // Faint ghostly inner silhouette at low core visibility (00:05)\n  float ghostAlpha = max(uCoreVisibility, 0.0);\n  if (ghostAlpha < 0.01) discard;\n  fragColor = vec4(col, 1.0);\n}\n","lilyVert":"#version 300 es\nprecision highp float;\n\n// Per-vertex attributes (spider-lily petal cluster)\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec3 aNormal;\nlayout(location = 2) in vec2 aUv;\nlayout(location = 3) in float aPetalSeed;\n\n// Per-instance attributes (one anatomical heart flower)\nlayout(location = 4) in vec3 iPos;\nlayout(location = 5) in vec3 iBasisX;\nlayout(location = 6) in vec3 iBasisY;\nlayout(location = 7) in vec3 iBasisZ;\nlayout(location = 8) in vec4 iMetaA; // scale, kind, ao, seed\nlayout(location = 9) in vec4 iMetaB; // waveDist, gain, shade, rim\n\nuniform mat4 uViewProj;\nuniform float uTime;\nuniform float uBeat;\nuniform float uBreath;\nuniform float uBloomFront; // -0.2 (hidden) -> 1.45 (all open)\nuniform float uGlobalFade;\nuniform float uIsTunnel;\n\nout vec2 vUv;\nout vec3 vNormal;\nout vec3 vWorldPos;\nout vec3 vLocalPos;\nout float vKind;\nout float vGain;\nout float vShade;\nout float vRim;\nout float vBloom;\nout float vFrontGlow;\nout float vSeed;\nout float vAo;\n\nconst vec3 HEART_CENTER = vec3(0.02, -0.02, 0.06);\n\nvoid main() {\n  float scale = iMetaA.x;\n  float kind = iMetaA.y;\n  float ao = iMetaA.z;\n  float fSeed = iMetaA.w;\n  float waveDist = iMetaB.x;\n\n  // Reformation wave blossoming from the crown downward (00:05–00:08)\n  float xWave = (uBloomFront - waveDist) / 0.24;\n  float lit = (uIsTunnel > 0.5) ? 1.0 : smoothstep(0.0, 1.0, xWave);\n  float frontGlow = (uIsTunnel > 0.5) ? 0.0 : exp(-pow((xWave - 0.35) / 0.48, 2.0)) * step(-0.5, xWave);\n\n  if (lit * uGlobalFade < 0.008) {\n    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n    vBloom = 0.0;\n    return;\n  }\n\n  // Organic breathing open/close curl\n  float bWave = 0.5 + 0.5 * sin(uTime * 1.88495 + fSeed * 6.28318 * 0.15);\n  float openFactor = mix(0.45, 1.0, lit) * (0.86 + 0.18 * bWave);\n\n  // Subtle living petal sway\n  float sway = 0.06 * sin(uTime * 1.65 + fSeed * 19.3 + aPetalSeed);\n  vec3 lp = aPosition * vec3(openFactor, openFactor, mix(0.68, 1.05, openFactor));\n  lp.x += sway * aUv.x;\n  lp.y += sway * 0.6 * aUv.x;\n\n  // Local -> world via instance orthonormal basis\n  float finalScale = scale * sqrt(lit) * (0.90 + 0.16 * uBreath);\n  vec3 localScaled = lp * finalScale;\n  vec3 worldOffset =\n    iBasisX * localScaled.x +\n    iBasisY * localScaled.y +\n    iBasisZ * localScaled.z;\n\n  vec3 anchor = iPos;\n  vec3 wn = normalize(\n    iBasisX * aNormal.x +\n    iBasisY * aNormal.y +\n    iBasisZ * aNormal.z\n  );\n\n  if (uIsTunnel < 0.5) {\n    // Heartbeat contraction & breathing expansion\n    vec3 rel = anchor - HEART_CENTER;\n    float vMask = 1.0 - smoothstep(0.18, 0.62, rel.z);\n    float squeeze = uBeat * vMask;\n    anchor = HEART_CENTER + rel * (1.0 - vec3(0.052, 0.052, 0.022) * squeeze);\n    anchor = HEART_CENTER + (anchor - HEART_CENTER) * (1.0 + 0.024 * (uBreath - 0.5));\n  }\n\n  vec3 wp = anchor + worldOffset;\n  vWorldPos = wp;\n  vNormal = wn;\n  vLocalPos = lp;\n  vUv = aUv;\n  vKind = kind;\n  vGain = iMetaB.y;\n  vShade = iMetaB.z;\n  vRim = iMetaB.w;\n  vBloom = lit * uGlobalFade;\n  vFrontGlow = frontGlow;\n  vSeed = fSeed + aPetalSeed;\n  vAo = ao;\n\n  gl_Position = uViewProj * vec4(wp, 1.0);\n}\n","lilyFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nin vec3 vNormal;\nin vec3 vWorldPos;\nin vec3 vLocalPos;\nin float vKind;\nin float vGain;\nin float vShade;\nin float vRim;\nin float vBloom;\nin float vFrontGlow;\nin float vSeed;\nin float vAo;\n\nout vec4 fragColor;\n\nuniform vec3 uCameraPos;\nuniform float uBeat;\nuniform float uBreath;\nuniform float uGlobalFade;\n\nconst vec3 KEY_DIR = normalize(vec3(-0.50, -0.66, 0.60));\n\nvec3 evalRamp(vec3 c0, vec3 c1, vec3 c2, float t) {\n  float s = clamp(t, 0.0, 1.0) * 2.0;\n  return (s < 1.0) ? mix(c0, c1, s) : mix(c1, c2, s - 1.0);\n}\n\nvoid main() {\n  if (vBloom < 0.01) discard;\n\n  vec3 n = normalize(vNormal);\n  vec3 v = normalize(uCameraPos - vWorldPos);\n  float u = vUv.x;\n  float av = abs(vUv.y);\n  float v2 = vUv.y * vUv.y;\n\n  // Two-sided velvet petal lighting (matches flowers_grew.py ribbon())\n  float ld = dot(n, KEY_DIR);\n  float lam = 0.28 + 0.48 * max(ld, 0.0) + 0.36 * max(-ld, 0.0);\n  float fc = abs(dot(n, v));\n  float fres = pow(1.0 - fc, 2.0);\n  vec3 h = normalize(v + KEY_DIR);\n  float spec = pow(abs(dot(n, h)), 26.0) * 0.42;\n\n  // Petal vein striations, midrib & bright edge curl\n  float edge = smoothstep(0.68, 1.0, av);\n  float vein = pow(0.5 + 0.5 * cos(vUv.y * 16.0 + sin(u * 8.0 + vSeed) * 0.4), 5.0) * (1.0 - edge);\n  float mid = exp(-v2 * 42.0);\n  float k1 = 0.14 + 0.46 * edge + 0.30 * u * u + 0.22 * vein + 0.18 * mid;\n  float k2 = 0.55 * smoothstep(0.62, 1.0, u) * (0.35 + 0.65 * edge) + 0.25 * edge * edge;\n\n  // Distinct anatomical palettes matching the reference video frames (00:00, 00:07–00:09)\n  vec3 dp, lt, tp;\n  if (vKind < 0.5) {\n    // 0: Ventricles — rich velvety crimson / scarlet spider lilies\n    dp = evalRamp(vec3(0.045, 0.000, 0.004), vec3(0.32, 0.002, 0.015), vec3(0.64, 0.035, 0.032), vShade);\n    lt = evalRamp(vec3(0.11, 0.001, 0.006), vec3(0.92, 0.012, 0.038), vec3(1.52, 0.095, 0.088), vShade);\n    tp = evalRamp(vec3(0.24, 0.003, 0.012), vec3(1.55, 0.032, 0.068), vec3(2.05, 0.30, 0.22), vShade);\n  } else if (vKind < 1.5) {\n    // 1: Pulmonary trunk / atria / vessels — royal purple, orchid & magenta clusters\n    dp = evalRamp(vec3(0.048, 0.004, 0.062), vec3(0.22, 0.025, 0.28), vec3(0.45, 0.075, 0.52), vShade);\n    lt = evalRamp(vec3(0.12, 0.016, 0.15), vec3(0.58, 0.10, 0.68), vec3(1.02, 0.28, 0.98), vShade);\n    tp = evalRamp(vec3(0.22, 0.045, 0.28), vec3(0.95, 0.30, 0.96), vec3(1.42, 0.68, 1.38), vShade);\n  } else if (vKind < 2.5) {\n    // 2: Aortic neck collar — indigo-cobalt to luminous violet-blue\n    dp = evalRamp(vec3(0.012, 0.008, 0.095), vec3(0.055, 0.038, 0.38), vec3(0.15, 0.11, 0.68), vShade);\n    lt = evalRamp(vec3(0.035, 0.030, 0.25), vec3(0.18, 0.15, 0.88), vec3(0.45, 0.42, 1.28), vShade);\n    tp = evalRamp(vec3(0.12, 0.10, 0.48), vec3(0.45, 0.38, 1.32), vec3(0.88, 0.82, 1.65), vShade);\n  } else if (vKind < 3.5) {\n    // 3: Coronary sulcus & septum seam — warm chartreuse-amber / golden florets\n    dp = evalRamp(vec3(0.065, 0.038, 0.002), vec3(0.26, 0.18, 0.010), vec3(0.48, 0.34, 0.024), vShade);\n    lt = evalRamp(vec3(0.16, 0.11, 0.008), vec3(0.76, 0.54, 0.045), vec3(1.22, 0.88, 0.12), vShade);\n    tp = evalRamp(vec3(0.28, 0.20, 0.016), vec3(1.18, 0.88, 0.14), vec3(1.65, 1.28, 0.36), vShade);\n  } else {\n    // 4: Pale frosted silver-blue highlights inside the aortic tunnel (00:02)\n    dp = vec3(0.08, 0.09, 0.18);\n    lt = vec3(0.55, 0.68, 0.98);\n    tp = vec3(1.18, 1.28, 1.55);\n  }\n\n  vec3 col = mix(dp, lt, k1);\n  col = mix(col, tp, k2);\n  col = col * lam * 1.48 + lt * fres * 0.55 + (lt * 0.40 + 0.20) * spec;\n\n  // Rim violet-blue atmospheric bounce along silhouette\n  col += vec3(0.10, 0.14, 0.80) * vRim * 0.42;\n\n  // Subtle internal floral depth darkening (ambient occlusion inside cluster)\n  float rLocal = length(vLocalPos);\n  float innerAo = 0.34 + 0.66 * smoothstep(0.10, 1.0, rLocal);\n  col *= vGain * innerAo * (0.80 + 0.28 * uBreath) * (0.95 + 0.20 * uBeat);\n\n  // Electric-blue / bright magenta pulse along reformation blossoming wave front\n  vec3 frontCol = mix(vec3(0.08, 0.36, 1.85), vec3(0.85, 0.22, 1.35), smoothstep(0.2, 0.8, vWorldPos.z));\n  col += frontCol * vFrontGlow * 1.25;\n\n  // Slight fade with distance in tunnel\n  col *= vBloom;\n\n  fragColor = vec4(col, 1.0);\n}\n","crownVert":"#version 300 es\nprecision highp float;\n\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec3 aNormal;\nlayout(location = 2) in vec2 aUv;\nlayout(location = 3) in vec2 aMeta; // layer (0..1), petalSeed\n\nuniform mat4 uViewProj;\nuniform float uTime;\nuniform float uBreath;\nuniform float uBeat;\nuniform float uCrownOpen;  // 0.25 -> 1.0\nuniform float uCrownScale; // 0.20..0.24\nuniform float uCrownGlow;\nuniform vec3 uCrownPos;\n\nout vec2 vUv;\nout vec3 vNormal;\nout vec3 vWorldPos;\nout float vLayer;\nout float vSeed;\nout float vOpen;\n\nvoid main() {\n  float layer = aMeta.x;\n  float seed = aMeta.y;\n  float op = clamp(uCrownOpen, 0.15, 1.0);\n\n  // Organic breathing flare & gentle wave ripple across the 108 hero petals\n  float breathFlare = 0.90 + 0.13 * uBreath + 0.05 * uBeat;\n  float ripple = 0.032 * sin(uTime * 2.1 + seed * 3.0 + aUv.x * 5.0) * aUv.x;\n\n  // Closed bud folds gracefully upward toward +Z; open crown curls outward & back\n  float rLen = length(aPosition.xy);\n  float openCurve = mix(0.32, 1.0, op) * breathFlare;\n  vec3 lp = vec3(\n    aPosition.x * openCurve + aNormal.x * ripple,\n    aPosition.y * openCurve + aNormal.y * ripple,\n    aPosition.z * mix(1.18, 0.96, op) + (1.0 - op) * 0.28 * rLen\n  );\n\n  // Subtle slow organic rotation sway\n  float yaw = 0.06 * sin(uTime * 0.628318);\n  float cy = cos(yaw);\n  float sy = sin(yaw);\n  lp.xy = vec2(cy * lp.x - sy * lp.y, sy * lp.x + cy * lp.y);\n\n  vec3 wp = uCrownPos + lp * uCrownScale;\n  vec3 wn = vec3(cy * aNormal.x - sy * aNormal.y, sy * aNormal.x + cy * aNormal.y, aNormal.z);\n\n  vWorldPos = wp;\n  vNormal = normalize(wn);\n  vUv = aUv;\n  vLayer = layer;\n  vSeed = seed;\n  vOpen = op;\n\n  gl_Position = uViewProj * vec4(wp, 1.0);\n}\n","crownFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nin vec3 vNormal;\nin vec3 vWorldPos;\nin float vLayer;\nin float vSeed;\nin float vOpen;\n\nout vec4 fragColor;\n\nuniform vec3 uCameraPos;\nuniform float uBeat;\nuniform float uCrownGlow;\nuniform float uTime;\n\nconst vec3 KEY_DIR = normalize(vec3(-0.42, -0.55, 0.72));\n\nvoid main() {\n  vec3 n = normalize(vNormal);\n  vec3 v = normalize(uCameraPos - vWorldPos);\n  float u = vUv.x;\n  float vv = vUv.y;\n  float av = abs(vv);\n  float v2 = vv * vv;\n\n  // Two-sided silk shading\n  float ld = dot(n, KEY_DIR);\n  float lam = 0.34 + 0.44 * max(ld, 0.0) + 0.34 * max(-ld, 0.0);\n  float fc = abs(dot(n, v));\n  float fres = pow(1.0 - fc, 2.0);\n  vec3 h = normalize(v + KEY_DIR);\n  float spec = pow(abs(dot(n, h)), 28.0) * 0.65;\n\n  // High-frequency iridescent silk ribbing (matches PAINTER SILK shader in flowers_grew.py!)\n  float silk = 0.0;\n  silk += 0.50 * (0.5 + 0.5 * sin(u * 29.0 + vv * 9.0 + vSeed)) * pow(0.5 + 0.5 * cos(vv * 22.0 + 2.1 * sin(u * 6.0 + vSeed)), 8.0);\n  silk += 0.34 * (0.5 + 0.5 * sin(u * 49.0 + vv * 17.0 + vSeed * 1.4)) * pow(0.5 + 0.5 * cos(vv * 54.0 + 2.8 * sin(u * 11.0 + vSeed)), 10.0);\n\n  // Bright luminous ice-cyan midrib & ruffled edges (signature macro look in 00:01!)\n  float edge = smoothstep(0.72, 1.0, av);\n  float mid = exp(-v2 * 48.0);\n  float vein = pow(0.5 + 0.5 * cos(vv * 19.0 + sin(u * 9.0 + vSeed) * 0.5), 7.0) * (1.0 - edge);\n\n  // Layer luminance gradient matching BLUM in flowers_grew.py\n  float layerGain = mix(0.84, 1.24, vLayer);\n  vec3 deepBlue = vec3(0.008, 0.026, 0.44) * mix(0.75, 1.08, vLayer);\n  vec3 elecBlue = vec3(0.075, 0.34, 1.88) * layerGain;\n  vec3 iceCyan  = vec3(0.62, 0.96, 2.15) * mix(0.88, 1.15, vLayer);\n\n  float k1 = 0.12 + 0.48 * edge + 0.28 * u * u + 0.26 * vein + 0.30 * mid;\n  float k2 = 0.62 * smoothstep(0.62, 1.0, u) * (0.35 + 0.65 * edge) + 0.32 * edge * edge + 0.18 * mid * (1.0 - u * 0.5);\n\n  vec3 col = mix(deepBlue, elecBlue, clamp(k1, 0.0, 1.0));\n  col = mix(col, iceCyan, clamp(k2, 0.0, 1.0));\n\n  col = col * lam * 1.22 + elecBlue * fres * 0.56 + (elecBlue * 0.38 + vec3(0.28)) * spec;\n  col += (elecBlue * 0.45 + iceCyan * 0.24) * silk * 0.52;\n\n  // Inner cobalt velvet shadow right around the aortic mouth opening\n  float innerGlow = 0.48 + 0.52 * smoothstep(0.0, 0.42, u);\n  float pulse = 1.0 + 0.32 * uBeat;\n  col *= innerGlow * pulse * uCrownGlow;\n\n  // Subtle rim edge filament sparkle at extreme close-up\n  float sharpEdge = smoothstep(0.92, 1.0, av);\n  col += iceCyan * sharpEdge * (0.35 + 0.35 * u) * uCrownGlow;\n\n  fragColor = vec4(col, 1.0);\n}\n","stamenVert":"#version 300 es\nprecision highp float;\n\n// Stamen ribbon attributes\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec2 aUv;      // (u along filament 0..1, side -1..1)\nlayout(location = 2) in vec2 aMeta;    // (layer, seed)\n\nuniform mat4 uViewProj;\nuniform float uTime;\nuniform float uBreath;\nuniform float uCrownOpen;\nuniform float uCrownScale;\nuniform vec3 uCrownPos;\n\nout vec2 vUv;\nout float vLayer;\nout float vSeed;\n\nvoid main() {\n  float op = clamp(uCrownOpen, 0.15, 1.0);\n  float u = aUv.x;\n  float flare = mix(0.25, 1.0, op) * (0.94 + 0.08 * uBreath);\n  float sway = 0.045 * sin(uTime * 1.9 + aMeta.y * 2.1 + u * 2.4) * u * u;\n\n  vec3 lp = vec3(\n    aPosition.x * flare + sway,\n    aPosition.y * flare + sway * 0.7,\n    aPosition.z * mix(0.55, 1.0, op)\n  );\n\n  float yaw = 0.06 * sin(uTime * 0.628318);\n  float cy = cos(yaw);\n  float sy = sin(yaw);\n  lp.xy = vec2(cy * lp.x - sy * lp.y, sy * lp.x + cy * lp.y);\n\n  vUv = aUv;\n  vLayer = aMeta.x;\n  vSeed = aMeta.y;\n\n  gl_Position = uViewProj * vec4(uCrownPos + lp * uCrownScale, 1.0);\n}\n","stamenFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nin float vLayer;\nin float vSeed;\n\nout vec4 fragColor;\n\nuniform float uBeat;\nuniform float uCrownGlow;\n\nvoid main() {\n  float u = vUv.x;\n  float edge = 1.0 - abs(vUv.y);\n  float core = smoothstep(0.0, 0.55, edge);\n  float bead = 0.65 + 0.35 * sin(u * 68.0 + vSeed * 4.0);\n\n  vec3 baseCol = vec3(0.055, 0.28, 1.65);\n  vec3 tipCol = vec3(0.45, 0.85, 2.20);\n  vec3 col = mix(baseCol, tipCol, u * 0.85) * (0.72 + 0.48 * bead);\n  col *= (1.0 + 0.34 * uBeat) * uCrownGlow;\n  col += vec3(0.18, 0.42, 0.95) * pow(edge, 3.0) * 0.45 * uCrownGlow;\n\n  float alpha = core * mix(0.95, 0.72, u);\n  fragColor = vec4(col * alpha, alpha);\n}\n","antherVert":"#version 300 es\nprecision highp float;\n\n// Unit billboard quad corner (-1..1)\nlayout(location = 0) in vec2 aCorner;\n\n// Per-instance anther data (108 crown anthers)\nlayout(location = 1) in vec3 iCenter;\nlayout(location = 2) in vec3 iTangent;\nlayout(location = 3) in vec2 iMeta; // layer, seed\n\nuniform mat4 uViewProj;\nuniform vec3 uCamRight;\nuniform vec3 uCamUp;\nuniform float uTime;\nuniform float uBreath;\nuniform float uCrownOpen;\nuniform float uCrownScale;\nuniform vec3 uCrownPos;\n\nout vec2 vUv;\nout float vSeed;\n\nvoid main() {\n  float op = clamp(uCrownOpen, 0.15, 1.0);\n  float flare = mix(0.25, 1.0, op) * (0.94 + 0.08 * uBreath);\n  float sway = 0.045 * sin(uTime * 1.9 + iMeta.y * 2.1 + 2.4);\n\n  vec3 lp = vec3(\n    iCenter.x * flare + sway,\n    iCenter.y * flare + sway * 0.7,\n    iCenter.z * mix(0.55, 1.0, op)\n  );\n  float yaw = 0.06 * sin(uTime * 0.628318);\n  float cy = cos(yaw);\n  float sy = sin(yaw);\n  lp.xy = vec2(cy * lp.x - sy * lp.y, sy * lp.x + cy * lp.y);\n\n  vec3 worldCenter = uCrownPos + lp * uCrownScale;\n  float r = (0.025 + 0.005 * iMeta.x) * (0.65 + 0.35 * op);\n  vec3 wp = worldCenter + (uCamRight * aCorner.x * 1.45 + uCamUp * aCorner.y * 0.85) * r;\n\n  vUv = aCorner;\n  vSeed = iMeta.y;\n  gl_Position = uViewProj * vec4(wp, 1.0);\n}\n","antherFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nin float vSeed;\n\nout vec4 fragColor;\n\nuniform float uBeat;\nuniform float uCrownGlow;\n\nvoid main() {\n  float rx = vUv.x * 1.15;\n  float ry = vUv.y * 1.85;\n  float d2 = rx * rx + ry * ry;\n  if (d2 > 1.0) discard;\n\n  float core = exp(-d2 * 4.2);\n  float halo = exp(-d2 * 1.8) * 0.65;\n  float pulse = 0.90 + 0.35 * uBeat + 0.10 * sin(vSeed * 7.0);\n\n  // Warm glowing golden-amber matching flowers_grew.py anther color (1.75, 0.86, 0.20)\n  vec3 col = mix(vec3(1.85, 0.82, 0.16), vec3(2.55, 1.95, 1.05), core);\n  float a = (core + halo) * uCrownGlow;\n  fragColor = vec4(col * a * pulse, a);\n}\n","surfaceStamenVert":"#version 300 es\nprecision highp float;\n\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec2 aUv;\nlayout(location = 2) in float aFlag; // 0 = filament, 1 = golden anther bead\n\nlayout(location = 3) in vec3 iPos;\nlayout(location = 4) in vec3 iBasisX;\nlayout(location = 5) in vec3 iBasisY;\nlayout(location = 6) in vec3 iBasisZ;\nlayout(location = 7) in vec4 iMetaA; // scale, kind, ao, seed\nlayout(location = 8) in vec4 iMetaB; // waveDist, gain, shade, rim\n\nuniform mat4 uViewProj;\nuniform float uTime;\nuniform float uBeat;\nuniform float uBreath;\nuniform float uBloomFront;\nuniform float uGlobalFade;\n\nout vec2 vUv;\nout float vFlag;\nout float vKind;\nout float vGain;\nout float vAlpha;\n\nconst vec3 HEART_CENTER = vec3(0.02, -0.02, 0.06);\n\nvoid main() {\n  float scale = iMetaA.x;\n  float kind = iMetaA.y;\n  float fSeed = iMetaA.w;\n  float waveDist = iMetaB.x;\n\n  float xWave = (uBloomFront - waveDist) / 0.24;\n  float lit = smoothstep(0.0, 1.0, xWave);\n  if (lit * uGlobalFade < 0.04) {\n    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n    vAlpha = 0.0;\n    return;\n  }\n\n  float bWave = 0.5 + 0.5 * sin(uTime * 1.88495 + fSeed * 0.9);\n  float finalScale = scale * sqrt(lit) * (0.88 + 0.16 * bWave);\n  vec3 localScaled = aPosition * finalScale;\n  vec3 worldOffset =\n    iBasisX * localScaled.x +\n    iBasisY * localScaled.y +\n    iBasisZ * localScaled.z;\n\n  vec3 anchor = iPos;\n  vec3 rel = anchor - HEART_CENTER;\n  float vMask = 1.0 - smoothstep(0.18, 0.62, rel.z);\n  float squeeze = uBeat * vMask;\n  anchor = HEART_CENTER + rel * (1.0 - vec3(0.052, 0.052, 0.022) * squeeze);\n  anchor = HEART_CENTER + (anchor - HEART_CENTER) * (1.0 + 0.024 * (uBreath - 0.5));\n\n  vUv = aUv;\n  vFlag = aFlag;\n  vKind = kind;\n  vGain = iMetaB.y;\n  vAlpha = lit * uGlobalFade;\n  gl_Position = uViewProj * vec4(anchor + worldOffset, 1.0);\n}\n","surfaceStamenFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nin float vFlag;\nin float vKind;\nin float vGain;\nin float vAlpha;\n\nout vec4 fragColor;\n\nuniform float uBeat;\n\nvoid main() {\n  if (vAlpha < 0.02) discard;\n\n  vec3 col;\n  float a;\n  if (vFlag > 0.5) {\n    // Glowing warm golden-amber pollen anther bead\n    float d2 = dot(vUv, vUv);\n    if (d2 > 1.0) discard;\n    a = exp(-d2 * 3.0) * vAlpha * 0.85;\n    col = mix(vec3(1.65, 0.78, 0.16), vec3(2.2, 1.5, 0.6), exp(-d2 * 5.0));\n  } else {\n    float u = vUv.x;\n    float core = 1.0 - abs(vUv.y);\n    a = core * vAlpha * 0.75;\n    if (vKind < 0.5) {\n      col = mix(vec3(0.65, 0.02, 0.04), vec3(1.45, 0.25, 0.18), u);\n    } else if (vKind < 1.5) {\n      col = mix(vec3(0.45, 0.10, 0.62), vec3(1.05, 0.45, 1.15), u);\n    } else if (vKind < 2.5) {\n      col = mix(vec3(0.10, 0.20, 0.95), vec3(0.50, 0.78, 1.45), u);\n    } else {\n      col = mix(vec3(0.75, 0.56, 0.06), vec3(1.45, 1.15, 0.28), u);\n    }\n  }\n  col *= vGain * (0.82 + 0.30 * uBeat);\n  fragColor = vec4(col * a, a);\n}\n","vesselVert":"#version 300 es\nprecision highp float;\n\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec2 aUv;\nlayout(location = 2) in vec3 aMeta; // (waveDist, colorType, branchU)\n\nuniform mat4 uViewProj;\nuniform float uBeat;\nuniform float uBreath;\n\nout vec2 vUv;\nout vec3 vMeta;\n\nconst vec3 HEART_CENTER = vec3(0.02, -0.02, 0.06);\n\nvoid main() {\n  vec3 rel = aPosition - HEART_CENTER;\n  float vMask = 1.0 - smoothstep(0.18, 0.62, rel.z);\n  float squeeze = uBeat * vMask;\n  vec3 pos = HEART_CENTER + rel * (1.0 - vec3(0.052, 0.052, 0.022) * squeeze);\n  pos = HEART_CENTER + (pos - HEART_CENTER) * (1.0 + 0.024 * (uBreath - 0.5));\n\n  vUv = aUv;\n  vMeta = aMeta;\n  gl_Position = uViewProj * vec4(pos, 1.0);\n}\n","vesselFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nin vec3 vMeta; // waveDist, colorType, branchU\n\nout vec4 fragColor;\n\nuniform float uBloomFront;\nuniform float uGlobalFade;\nuniform float uBeat;\n\nvoid main() {\n  float waveDist = vMeta.x;\n  float colorType = vMeta.y;\n  float xWave = (uBloomFront - waveDist) / 0.16;\n  float grow = smoothstep(-0.3, 0.7, xWave);\n  if (grow * uGlobalFade < 0.01) discard;\n\n  float hot = exp(-pow((xWave - 0.15) / 0.36, 2.0));\n  float edge = 1.0 - abs(vUv.y);\n  float core = smoothstep(0.0, 0.65, edge);\n\n  vec3 baseCol = (colorType < 0.5)\n    ? vec3(0.04, 0.14, 0.92)\n    : vec3(0.58, 0.04, 0.24);\n  vec3 hotCol = vec3(0.38, 0.85, 1.95);\n  vec3 col = baseCol * (0.65 + 1.15 * uBeat) + hotCol * hot * 1.45;\n  float a = core * grow * uGlobalFade * 0.85;\n  fragColor = vec4(col * a, a);\n}\n","particleVert":"#version 300 es\nprecision highp float;\n\nlayout(location = 0) in vec2 aCorner;\nlayout(location = 1) in vec3 iBasePos;\nlayout(location = 2) in vec4 iAttr; // size, phase, colorMix, bright\nlayout(location = 3) in float iMode; // 0 = outer ambient, 1 = void drift\n\nuniform mat4 uViewProj;\nuniform vec3 uCamRight;\nuniform vec3 uCamUp;\nuniform float uTimeNorm; // 0..1 loop\nuniform float uBreath;\nuniform float uVoidBlend;\n\nout vec2 vUv;\nout vec3 vColor;\nout float vAlpha;\n\nvoid main() {\n  float size = iAttr.x;\n  float phase = iAttr.y;\n  float colorMix = iAttr.z;\n  float bright = iAttr.w;\n\n  float t = fract(phase + uTimeNorm);\n  float zRise = -1.55 + 3.45 * t;\n  float radial = (1.0 - 0.06 * (uBreath - 0.5));\n  vec3 pos = vec3(\n    iBasePos.x * radial + 0.12 * sin(6.28318 * (uTimeNorm + colorMix)),\n    iBasePos.y * radial + 0.10 * cos(6.28318 * (uTimeNorm + phase)),\n    (iMode > 0.5) ? (iBasePos.z + 0.25 * sin(6.28318 * t)) : zRise\n  );\n\n  float edgeFade = pow(sin(3.14159 * t), 0.65);\n  float modeVis = (iMode > 0.5) ? mix(0.20, 1.0, uVoidBlend) : mix(1.0, 0.35, uVoidBlend);\n\n  vec3 colRed = vec3(1.85, 0.26, 0.14);\n  vec3 colBlue = vec3(0.32, 0.60, 1.85);\n  vec3 colViolet = vec3(1.05, 0.22, 1.35);\n  vColor = (colorMix < 0.45) ? colRed : (colorMix < 0.80) ? colBlue : colViolet;\n  vAlpha = bright * edgeFade * modeVis * 0.82;\n  vUv = aCorner;\n\n  vec3 wp = pos + (uCamRight * aCorner.x + uCamUp * aCorner.y) * size;\n  gl_Position = uViewProj * vec4(wp, 1.0);\n}\n","particleFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nin vec3 vColor;\nin float vAlpha;\n\nout vec4 fragColor;\n\nvoid main() {\n  float d2 = dot(vUv, vUv);\n  if (d2 > 1.0) discard;\n  float glow = exp(-d2 * 2.8);\n  float a = glow * vAlpha;\n  fragColor = vec4(vColor * a, a);\n}\n","bloomExtractFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nout vec4 fragColor;\n\nuniform sampler2D uScene;\nuniform float uThreshold;\n\nvoid main() {\n  vec3 c = texture(uScene, vUv).rgb;\n  float m = max(c.r, max(c.g, c.b));\n  float soft = clamp((m - uThreshold) / max(m, 0.0001), 0.0, 1.0);\n  // Matches flowers_grew.py threshold & clamp(..., 6.0)\n  fragColor = vec4(min(c * soft, vec3(6.0)), 1.0);\n}\n","bloomBlurFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nout vec4 fragColor;\n\nuniform sampler2D uTex;\nuniform vec2 uDirection; // (dx/w, 0) or (0, dy/h)\n\nvoid main() {\n  // 9-tap separable Gaussian kernel\n  vec3 sum = texture(uTex, vUv).rgb * 0.227027;\n  sum += texture(uTex, vUv + uDirection * 1.384615).rgb * 0.316216;\n  sum += texture(uTex, vUv - uDirection * 1.384615).rgb * 0.316216;\n  sum += texture(uTex, vUv + uDirection * 3.230769).rgb * 0.070270;\n  sum += texture(uTex, vUv - uDirection * 3.230769).rgb * 0.070270;\n  fragColor = vec4(sum, 1.0);\n}\n","compositeFrag":"#version 300 es\nprecision highp float;\n\nin vec2 vUv;\nout vec4 fragColor;\n\nuniform sampler2D uScene;\nuniform sampler2D uBloomTight;\nuniform sampler2D uBloomWide;\nuniform float uGainTight;\nuniform float uGainWide;\nuniform float uExposure;\nuniform float uTime;\n\n// Hash grain matching flowers_grew.py finish() anti-banding dither\nfloat hashNoise(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * 0.1031 + uTime * 0.17);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z) - 0.5;\n}\n\nvoid main() {\n  vec3 base = texture(uScene, vUv).rgb;\n  vec3 b1 = texture(uBloomTight, vUv).rgb;\n  vec3 b2 = texture(uBloomWide, vUv).rgb;\n\n  // Radial cinematic vignette (matches finish() in flowers_grew.py)\n  vec2 d = vUv - 0.5;\n  float vig = 1.0 - 0.52 * dot(d, d);\n\n  vec3 v = (base + b1 * uGainTight + b2 * uGainWide) * uExposure * vig;\n  float mx = max(v.r, max(v.g, v.b));\n  float m = 1.0 / (1.0 + 0.30 * mx);\n  float extra = (mx > 1.6) ? (mx - 1.6) * 0.06 : 0.0;\n\n  // Exact flowers_grew.py filmic tone curve + sRGB gamma + subtle film grain\n  vec3 q = max(v * m + extra, vec3(0.0));\n  q = pow(q, vec3(1.0 / 2.15));\n  q = q * q * 1.10 * 0.62 + q * 0.38;\n  q += hashNoise(gl_FragCoord.xy) * 0.010;\n\n  fragColor = vec4(clamp(q, 0.0, 1.0), 1.0);\n}\n"};
+
+async function loadShaders() { return INLINE_SHADERS; }
+
+function showError(msg) {
+  const loader = document.getElementById('loader');
+  if (loader) {
+    loader.classList.remove('hidden');
+    loader.innerHTML = `<div class="error-msg">${msg}</div>`;
+  }
+}
+
+async function boot() {
+  const canvas = document.getElementById('scene');
+  const loader = document.getElementById('loader');
+  const nextBtn = document.getElementById('next-btn');
+  const nextLabel = document.getElementById('next-label');
+  const linkHint = document.getElementById('link-hint');
+  const veil = document.getElementById('transition-veil');
+
+  if (nextLabel) {
+    nextLabel.textContent = APP_CONFIG.buttonLabel || 'Open Next';
+  }
+
+  const isSmallMobile = Math.min(window.innerWidth, window.innerHeight) < 520;
+  const maxFlowers = isSmallMobile ? 2650 : 3200;
+  const maxParticles = isSmallMobile ? 740 : 980;
+
+  let shaders;
+  try {
+    shaders = await loadShaders();
+  } catch (err) {
+    console.error(err);
+    showError('Could not load shaders.');
+    return;
+  }
+
+  const heartData = generateHeartData(maxFlowers);
+  const lilyMesh = buildSurfaceLilyMesh();
+  const stamenMesh = buildSurfaceStamenMesh();
+  const crownMeshes = buildBlueCrownMeshes();
+  const particles = buildParticlesData(maxParticles);
+
+  let renderer;
+  try {
+    renderer = new FloralHeartRenderer(
+      canvas,
+      shaders,
+      heartData,
+      lilyMesh,
+      stamenMesh,
+      crownMeshes,
+      particles
+    );
+  } catch (err) {
+    console.error(err);
+    showError('WebGL2 is not supported on this device.');
+    return;
+  }
+
+  let dynamicScale = Math.min(window.devicePixelRatio || 1, 1.75);
+  const minScale = 0.72;
+  const maxScale = Math.min(window.devicePixelRatio || 1, 2.0);
+  let frameTimeEMA = 16.6;
+  let lastResizeTime = 0;
+
+  function applyResize() {
+    const w = Math.max(1, window.innerWidth) * dynamicScale;
+    const h = Math.max(1, window.innerHeight) * dynamicScale;
+    renderer.resize(w, h);
+  }
+
+  applyResize();
+  window.addEventListener('resize', applyResize);
+
+  // Subtle drag/touch-to-orbit inspection that eases smoothly back
+  const orbit = { yaw: 0, pitch: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0 };
+  canvas.addEventListener('pointerdown', (e) => {
+    orbit.dragging = true;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!orbit.dragging) return;
+    const dx = e.clientX - orbit.lastX;
+    const dy = e.clientY - orbit.lastY;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    orbit.yaw = Math.max(-1.4, Math.min(1.4, orbit.yaw - dx * 0.0055));
+    orbit.pitch = Math.max(-0.55, Math.min(0.65, orbit.pitch + dy * 0.0045));
+  });
+  window.addEventListener('pointerup', () => { orbit.dragging = false; });
+  window.addEventListener('pointercancel', () => { orbit.dragging = false; });
+
+  canvas.addEventListener('wheel', (e) => {
+    orbit.zoom = Math.max(0.70, Math.min(1.45, orbit.zoom + e.deltaY * 0.0008));
+  }, { passive: true });
+
+  // Double-click / F toggles fullscreen
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+  canvas.addEventListener('dblclick', toggleFullscreen);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  });
+
+  // Seamless zoom/fade transition when the user taps the revealed button inside the heart
+  let exiting = false;
+  let exitStart = 0;
+  let exitProgress = 0;
+  let buttonShown = false;
+  let hintTimeout = null;
+
+  function triggerNextPage() {
+    const targetUrl = (APP_CONFIG.nextPageUrl || '').trim();
+    if (!targetUrl) {
+      // Gentle visual feedback while waiting for user's second link
+      if (linkHint) {
+        linkHint.classList.add('visible');
+        clearTimeout(hintTimeout);
+        hintTimeout = setTimeout(() => linkHint.classList.remove('visible'), 2600);
+      }
+      if (nextBtn) {
+        nextBtn.classList.remove('pulse-once');
+        void nextBtn.offsetWidth;
+        nextBtn.classList.add('pulse-once');
+      }
+      return;
+    }
+
+    if (exiting) return;
+    exiting = true;
+    exitStart = performance.now();
+    if (nextBtn) nextBtn.classList.add('leaving');
+    if (veil) veil.classList.add('active');
+
+    setTimeout(() => {
+      if (window.FloralBridge && typeof window.FloralBridge.openNext === 'function') {
+        window.FloralBridge.openNext(targetUrl);
+      } else {
+        window.location.href = targetUrl;
+      }
+    }, APP_CONFIG.transitionMs);
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', triggerNextPage);
+  }
+
+  window.__resetPortal = () => {
+    exiting = false;
+    exitProgress = 0;
+    if (veil) veil.classList.remove('active');
+    if (nextBtn) {
+      nextBtn.classList.remove('leaving');
+      nextBtn.classList.add('visible');
+    }
+  };
+
+  let started = false;
+  let paused = false;
+  let elapsed = 0;
+  let lastNow = performance.now();
+
+  document.addEventListener('visibilitychange', () => {
+    paused = document.hidden;
+    if (!paused) lastNow = performance.now();
+  });
+
+  window.addEventListener('beforeunload', () => renderer.dispose());
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (paused) return;
+
+    const dtMs = Math.min(100, now - lastNow);
+    lastNow = now;
+    elapsed += dtMs * 0.001;
+
+    if (!orbit.dragging) {
+      const relax = Math.min(1, dtMs * 0.0016);
+      orbit.yaw *= 1 - relax;
+      orbit.pitch *= 1 - relax;
+      orbit.zoom += (1 - orbit.zoom) * relax;
+    }
+
+    // One-shot progress clamps at 1.0 — NO loop, NO cut, NO jump!
+    const progress = Math.min(1.0, elapsed / APP_CONFIG.introSeconds);
+
+    if (exiting) {
+      exitProgress = Math.min(1.0, (now - exitStart) / APP_CONFIG.transitionMs);
+    }
+
+    const aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
+    const state = evaluateTimeline(progress, elapsed, orbit, exitProgress, aspect);
+    renderer.render(state, elapsed);
+
+    if (!started) {
+      started = true;
+      if (loader) loader.classList.add('hidden');
+    }
+
+    // Reveal the floating button smoothly while settled inside the heart
+    if (!buttonShown && progress >= APP_CONFIG.buttonRevealAt && nextBtn) {
+      buttonShown = true;
+      nextBtn.classList.add('visible');
+      nextBtn.removeAttribute('aria-hidden');
+      nextBtn.tabIndex = 0;
+    }
+
+    // Adaptive quality scaling
+    frameTimeEMA = frameTimeEMA * 0.92 + dtMs * 0.08;
+    if (now - lastResizeTime > 1200) {
+      if (frameTimeEMA > 36 && dynamicScale > minScale) {
+        dynamicScale = Math.max(minScale, dynamicScale * 0.86);
+        applyResize();
+        lastResizeTime = now;
+      } else if (frameTimeEMA < 18 && dynamicScale < maxScale) {
+        dynamicScale = Math.min(maxScale, dynamicScale * 1.10);
+        applyResize();
+        lastResizeTime = now;
+      }
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+boot();
+
+
+})();
+    </script>
   </body>
 </html>

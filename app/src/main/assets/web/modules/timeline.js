@@ -1,15 +1,11 @@
 /**
- * Non-looping one-shot cinematic journey ported from flowers_grew.py:
- *   0.00 - 0.14  Establishing full anatomical floral heart (breathing + lub-dub)
- *   0.14 - 0.34  Graceful rise & extreme macro close-up of the electric-blue crown
- *   0.34 - 0.56  Plunge down the crimson-lined aortic throat into deep darkness
- *   0.56 - 0.78  A glowing cyan-blue heart ring blooms into the solitary luminous flower
- *   0.78 - 1.00  Camera settles smoothly inside the dark heart chamber looking at the
- *                living, breathing electric-blue heart-flower — NO LOOP, NO JUMP.
- *
- * After progress hits 1.0, `elapsedSec` keeps advancing continuously so the heartbeat,
- * petal breathing, filament sway, cobalt aura, and drifting bokeh particles stay alive
- * seamlessly forever until the user taps the revealed button.
+ * Non-looping one-shot cinematic journey matching the reference video pacing:
+ *   0.00 - 0.28  Full majestic floral heart clearly visible from afar (aspect-ratio-fitted!)
+ *   0.28 - 0.50  Slow graceful zoom in closer & closer toward the electric-blue crown
+ *   0.50 - 0.60  Extreme macro close-up of the swirling 108-petal electric-blue crown
+ *   0.60 - 0.74  Dive / jump straight into the crimson-lined aortic throat into darkness
+ *   0.74 - 1.00  Settle smoothly inside the dark heart looking at the living, breathing
+ *                electric-blue heart-flower — NO LOOP, NO JUMP.
  */
 
 import { clamp, mix, smoothstep, makePchip, v3Add, v3Mix } from './math.js';
@@ -19,7 +15,7 @@ const deg = (d) => (d * Math.PI) / 180;
 
 // Smooth 60 BPM "lub-dub" cardiac contraction (exact formula from flowers_grew.py)
 export function heartbeat(elapsedSec) {
-  const ph = ((elapsedSec * 1.0) % 1 + 1) % 1; // 60 BPM
+  const ph = ((elapsedSec * 1.0) % 1 + 1) % 1;
   const g = (c, w) => {
     let s = 0;
     for (let k = -1; k <= 1; k++) {
@@ -37,64 +33,75 @@ export function breathCurve(elapsedSec) {
   return 0.5 + 0.5 * (x + 0.12 * (1 - x * x));
 }
 
-// One-shot non-looping camera path ending peacefully inside the heart looking at the blue bloom
-const P_KEYS = [0.00, 0.10, 0.24, 0.34, 0.44, 0.54, 0.66, 0.78, 0.90, 1.00];
+// One-shot non-looping camera path: far full heart -> slow zoom in -> blue macro -> dive inside
+const P_KEYS = [0.00, 0.16, 0.28, 0.40, 0.50, 0.60, 0.68, 0.76, 0.88, 1.00];
 const RADIUS_LOG = makePchip(
   P_KEYS,
-  [4.05, 3.60, 1.35, 0.90, 0.72, 1.52, 2.05, 2.22, 2.15, 2.12].map(Math.log)
+  [5.20, 4.95, 4.35, 2.35, 1.08, 0.84, 0.68, 1.56, 2.10, 2.12].map(Math.log)
 );
 const ELEV_SPLINE = makePchip(
   P_KEYS,
-  [5.5, 16.0, 72.0, 87.5, 88.2, 86.5, 82.0, 72.0, 64.0, 62.0].map(deg)
+  [5.0, 5.5, 9.0, 34.0, 78.0, 87.5, 88.2, 82.0, 66.0, 62.0].map(deg)
 );
 const AZIM_SPLINE = makePchip(
   P_KEYS,
-  [-6.5, -9.0, 4.0, 11.0, 14.0, 10.0, 4.0, 0.0, 0.0, 0.0].map(deg)
+  [-6.5, -5.0, -7.5, 0.0, 8.0, 12.0, 14.0, 6.0, 0.0, 0.0].map(deg)
 );
 
 /**
  * Evaluates camera & animation state.
- * @param {number} progress       Clamped 0..1 one-shot camera journey progress (never loops!)
+ * @param {number} progressRaw    Clamped 0..1 one-shot camera journey progress (never loops!)
  * @param {number} elapsedSec     Continuous clock (keeps breathing/heartbeat/particles alive)
  * @param {object} orbitOffset    Optional { yaw, pitch, zoom } from user drag
  * @param {number} exitProgress   0..1 seamless zoom-in transition when user taps the button
+ * @param {number} aspect         Viewport width / height so the FULL heart fits on portrait phones!
  */
 export function evaluateTimeline(
   progressRaw,
   elapsedSec,
   orbitOffset = { yaw: 0, pitch: 0, zoom: 1 },
-  exitProgress = 0
+  exitProgress = 0,
+  aspect = 1.0
 ) {
   const p = clamp(progressRaw, 0, 1);
   const beat = heartbeat(elapsedSec);
   const breath = breathCurve(elapsedSec);
 
-  // Camera target moves smoothly from full heart center -> electric-blue crown -> inside chamber
-  const focusCrownIn = smoothstep(0.08, 0.25, p);
-  const plunge = smoothstep(0.32, 0.44, p) * (1.0 - smoothstep(0.50, 0.64, p));
+  // Target stays centered on the WHOLE heart (including tall blue crown!) for 0.00-0.28,
+  // then smoothly lifts toward the electric-blue crown mouth during zoom-in (0.28-0.50).
+  const focusCrownIn = smoothstep(0.28, 0.50, p);
+  const plunge = smoothstep(0.56, 0.66, p) * (1.0 - smoothstep(0.71, 0.80, p));
 
-  const heroTarget = [HEART_CENTER[0], HEART_CENTER[1], 0.16];
-  const crownTarget = [MOUTH[0], MOUTH[1], MOUTH[2] + 0.04];
+  const heroTarget = [HEART_CENTER[0], HEART_CENTER[1], 0.28];
+  const crownTarget = [MOUTH[0], MOUTH[1], MOUTH[2] + 0.05];
   const tunnelTarget = [MOUTH[0], MOUTH[1], MOUTH[2] - 0.80 * plunge];
-  // Final resting target gently shifts slightly upward so the button sits cleanly beneath the flower
   const restTarget = [MOUTH[0], MOUTH[1] + 0.05, MOUTH[2] + 0.02];
 
   let target = v3Mix(heroTarget, crownTarget, focusCrownIn);
   target = v3Mix(target, tunnelTarget, plunge * 0.72);
-  target = v3Mix(target, restTarget, smoothstep(0.76, 1.0, p));
+  target = v3Mix(target, restTarget, smoothstep(0.80, 1.0, p));
 
-  const baseRadius = Math.exp(RADIUS_LOG(p)) * clamp(orbitOffset.zoom, 0.65, 1.50);
-  // Subtle alive breathing camera sway once settled inside the heart — never jumps!
-  const settleAmt = smoothstep(0.84, 1.0, p);
+  // CRITICAL: fit full heart horizontally on tall portrait phones (aspect < 1.0)!
+  // Smoothly release the portrait pullback once zooming into the blue crown macro & dive.
+  const farFit = aspect < 1.0 ? clamp(0.76 / Math.max(aspect, 0.38), 1.0, 1.65) : 1.0;
+  const wideWeight = 1.0 - smoothstep(0.26, 0.52, p);
+  const aspectPullback = mix(1.0, farFit, wideWeight);
+
+  // Gentle alive breathing camera sway while admiring full heart & when resting inside
+  const heroFloat = (1.0 - smoothstep(0.26, 0.42, p)) * 0.045 * Math.sin(elapsedSec * 0.75);
+  const settleAmt = smoothstep(0.86, 1.0, p);
   const idleDriftYaw = settleAmt * 0.055 * Math.sin(elapsedSec * 0.42);
   const idleDriftElev = settleAmt * 0.025 * Math.sin(elapsedSec * 0.31);
   const idleDriftRad = settleAmt * 0.04 * (breath - 0.5);
+
+  const baseRadius =
+    Math.exp(RADIUS_LOG(p)) * aspectPullback * clamp(orbitOffset.zoom, 0.65, 1.50);
 
   // On button click, gracefully dive straight into the glowing blue flower core!
   const exitEase = exitProgress * exitProgress * (3 - 2 * exitProgress);
   const radius = mix(baseRadius + idleDriftRad, 0.24, exitEase);
   const elev = clamp(ELEV_SPLINE(p) + orbitOffset.pitch + idleDriftElev, deg(-28), deg(89.0));
-  const azim = AZIM_SPLINE(p) + orbitOffset.yaw + idleDriftYaw;
+  const azim = AZIM_SPLINE(p) + orbitOffset.yaw + heroFloat + idleDriftYaw;
 
   const cosE = Math.cos(elev);
   const eyeOffset = [
@@ -105,46 +112,44 @@ export function evaluateTimeline(
   const eye = v3Add(target, eyeOffset);
   const up = [0, Math.sin(elev) * 0.85, Math.max(0.05, Math.cos(elev))];
 
-  // Outer floral heart fades away cleanly as we plunge inside (0.36..0.52) and STAYS faded
-  // so we remain intimately inside the dark heart chamber looking at the glowing blue heart!
-  const globalFade = 1.0 - smoothstep(0.36, 0.52, p);
+  // Full floral heart stays vividly visible from 0.00 through zoom-in until we dive inside (0.60-0.72)
+  const globalFade = 1.0 - smoothstep(0.60, 0.72, p);
 
-  // Tunnel crimson flora surrounds the viewer during the plunge (0.28..0.56)
-  const tunnelAlpha = smoothstep(0.28, 0.36, p) * (1.0 - smoothstep(0.49, 0.62, p));
+  // Tunnel crimson flora surrounds the viewer during the jump/dive inside (0.52-0.76)
+  const tunnelAlpha = smoothstep(0.52, 0.60, p) * (1.0 - smoothstep(0.71, 0.80, p));
 
-  // Core heart shell fades away cleanly once inside the heart
-  const coreVisibility = 1.0 - smoothstep(0.38, 0.53, p);
+  // Core heart shell stays rich beneath the flowers and fades cleanly once inside
+  const coreVisibility = 1.0 - smoothstep(0.62, 0.73, p);
 
-  // Flowers remain full while visible on the outside
   const bloomFront = 1.48;
 
-  // Hero electric-blue crown closes down into the tiny glowing ring portal (0.44..0.56),
-  // then blossoms radiantly open inside the dark void (0.56..0.82), pulsing alive forever!
+  // Bold, radiant electric-blue crown right from the opening wide shot (0.265)!
   let crownOpen = 0.88 + 0.12 * breath;
-  let crownScale = 0.225;
-  let crownGlow = 1.0;
+  let crownScale = 0.265;
+  let crownGlow = 1.08 + 0.12 * beat;
 
-  if (p >= 0.36 && p < 0.54) {
-    const u = smoothstep(0.36, 0.52, p);
-    crownOpen = mix(0.95, 0.26, u);
-    crownScale = mix(0.225, 0.118, u);
-    crownGlow = mix(1.05, 1.50, u);
-  } else if (p >= 0.54) {
-    const u = smoothstep(0.54, 0.78, p);
-    crownOpen = mix(0.26, 0.92 + 0.08 * breath, u);
-    crownScale = mix(0.118, 0.238, u);
-    crownGlow = mix(1.50, 1.24 + 0.16 * beat, u);
+  if (p >= 0.58 && p < 0.72) {
+    // Shrinks gracefully into the glowing blue heart ring portal as we jump inside
+    const u = smoothstep(0.58, 0.70, p);
+    crownOpen = mix(0.95, 0.28, u);
+    crownScale = mix(0.265, 0.122, u);
+    crownGlow = mix(1.12, 1.52, u);
+  } else if (p >= 0.72) {
+    // Blossoms radiantly open inside the dark heart chamber forever
+    const u = smoothstep(0.72, 0.88, p);
+    crownOpen = mix(0.28, 0.92 + 0.08 * breath, u);
+    crownScale = mix(0.122, 0.242, u);
+    crownGlow = mix(1.52, 1.26 + 0.16 * beat, u);
   }
 
-  // Exit bloom intensifies into a soft luminous cobalt flash as we enter the second page
   crownGlow += exitEase * 1.4;
 
-  const voidBlend = smoothstep(0.36, 0.54, p);
-  const heartGlow = 1.0 - smoothstep(0.22, 0.42, p);
-  const soloBlue = smoothstep(0.46, 0.62, p);
+  const voidBlend = smoothstep(0.60, 0.74, p);
+  const heartGlow = 1.0 - smoothstep(0.46, 0.64, p);
+  const soloBlue = smoothstep(0.66, 0.78, p);
 
   return {
-    t: (elapsedSec * 0.1) % 1.0, // continuous slow particle drift without jumps!
+    t: (elapsedSec * 0.1) % 1.0,
     beat,
     breath,
     eye,
@@ -161,7 +166,7 @@ export function evaluateTimeline(
     voidBlend,
     heartGlow: clamp(heartGlow, 0, 1),
     soloBlue,
-    bloomTight: mix(0.34, 0.28 + 0.25 * exitEase, voidBlend),
-    bloomWide: mix(0.46, 0.40 + 0.35 * exitEase, voidBlend),
+    bloomTight: mix(0.36, 0.28 + 0.25 * exitEase, voidBlend),
+    bloomWide: mix(0.48, 0.40 + 0.35 * exitEase, voidBlend),
   };
 }

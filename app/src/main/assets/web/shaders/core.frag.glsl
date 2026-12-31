@@ -21,12 +21,12 @@ void main() {
   float rim = pow(clamp(1.0 - abs(dot(n, v)), 0.0, 1.0), 2.8);
   float rimLight = pow(max(dot(n, RIM_DIR), 0.0), 2.2);
 
-  // Dark velvety ruby core so silhouette reads richly even before flowers bloom (00:05)
-  vec3 baseCol = mix(vec3(0.008, 0.001, 0.003), vec3(0.055, 0.003, 0.012), vAo);
-  float upperViolet = smoothstep(0.16, 0.65, vWorldPos.z);
-  baseCol = mix(baseCol, vec3(0.025, 0.006, 0.042), upperViolet * 0.65);
+  // Rich dark velvety ruby-violet core so zero harsh holes appear between petals from afar
+  vec3 baseCol = mix(vec3(0.022, 0.001, 0.005), vec3(0.14, 0.006, 0.022), vAo);
+  float upperViolet = smoothstep(0.12, 0.62, vWorldPos.z);
+  baseCol = mix(baseCol, vec3(0.068, 0.012, 0.098), upperViolet * 0.68);
 
-  vec3 col = baseCol * (0.28 + 0.90 * ndl) * (0.65 + 0.55 * uCoreVisibility);
+  vec3 col = baseCol * (0.38 + 0.92 * ndl) * (0.72 + 0.45 * uCoreVisibility);
   col += vec3(0.015, 0.045, 0.145) * rim * (0.35 + 0.55 * uBeat) * uCoreVisibility;
   col += vec3(0.06, 0.012, 0.10) * rimLight * 0.45 * uCoreVisibility;
 

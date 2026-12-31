@@ -83,15 +83,15 @@ void main() {
 
   vec3 col = mix(dp, lt, k1);
   col = mix(col, tp, k2);
-  col = col * lam * 1.28 + lt * fres * 0.46 + (lt * 0.36 + 0.18) * spec;
+  col = col * lam * 1.48 + lt * fres * 0.55 + (lt * 0.40 + 0.20) * spec;
 
   // Rim violet-blue atmospheric bounce along silhouette
-  col += vec3(0.08, 0.12, 0.72) * vRim * 0.38;
+  col += vec3(0.10, 0.14, 0.80) * vRim * 0.42;
 
   // Subtle internal floral depth darkening (ambient occlusion inside cluster)
   float rLocal = length(vLocalPos);
-  float innerAo = 0.24 + 0.76 * smoothstep(0.12, 1.05, rLocal);
-  col *= vGain * innerAo * (0.72 + 0.32 * uBreath) * (0.94 + 0.18 * uBeat);
+  float innerAo = 0.34 + 0.66 * smoothstep(0.10, 1.0, rLocal);
+  col *= vGain * innerAo * (0.80 + 0.28 * uBreath) * (0.95 + 0.20 * uBeat);
 
   // Electric-blue / bright magenta pulse along reformation blossoming wave front
   vec3 frontCol = mix(vec3(0.08, 0.36, 1.85), vec3(0.85, 0.22, 1.35), smoothstep(0.2, 0.8, vWorldPos.z));

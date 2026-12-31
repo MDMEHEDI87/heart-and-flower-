@@ -23,16 +23,16 @@ void main() {
   // Soft crimson atmospheric aura behind the heart body
   vec2 hOff = (vUv - uHeartScreen) * aspect;
   float rH = length(vec2(hOff.x, hOff.y * 0.86));
-  float radH = max(uHeartScale, 0.15);
-  float glowRed = exp(-pow(rH / (radH * 1.45), 2.0)) * 0.72 + exp(-pow(rH / (radH * 0.78), 2.0));
-  float breathK = (0.65 + 0.45 * uBreath + 0.25 * uBeat) * uHeartGlow;
-  col += vec3(0.095, 0.006, 0.022) * glowRed * breathK;
+  float radH = max(uHeartScale, 0.16);
+  float glowRed = exp(-pow(rH / (radH * 1.55), 2.0)) * 0.82 + exp(-pow(rH / (radH * 0.82), 2.0)) * 1.15;
+  float breathK = (0.72 + 0.42 * uBreath + 0.25 * uBeat) * uHeartGlow;
+  col += vec3(0.115, 0.008, 0.026) * glowRed * breathK;
 
   // Soft electric-blue atmospheric halo around the upper crown flower
   vec2 cOff = (vUv - uCrownScreen) * aspect;
   float rC = length(cOff);
-  float glowBlue = exp(-pow(rC / (radH * 0.72), 2.0)) * 0.90 + exp(-pow(rC / (radH * 1.50), 2.0)) * 0.35;
-  col += vec3(0.008, 0.032, 0.155) * glowBlue * breathK;
+  float glowBlue = exp(-pow(rC / (radH * 0.78), 2.0)) * 1.05 + exp(-pow(rC / (radH * 1.55), 2.0)) * 0.40;
+  col += vec3(0.010, 0.038, 0.185) * glowBlue * breathK;
 
   // Lone glowing blue heart-like halo in the void (00:03–00:05)
   float rSolo = length(p);

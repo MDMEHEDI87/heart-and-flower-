@@ -327,7 +327,7 @@ export function buildBlueCrownMeshes() {
         const py = sOut[1] * sr;
         const pz = sz;
         lastX = px; lastY = py; lastZ = pz;
-        const hw = 0.0155 * (1 - 0.34 * u);
+        const hw = 0.025 * (1 - 0.32 * u);
         sPts.push(
           px - sSide[0] * hw, py - sSide[1] * hw, pz,
           px + sSide[0] * hw, py + sSide[1] * hw, pz

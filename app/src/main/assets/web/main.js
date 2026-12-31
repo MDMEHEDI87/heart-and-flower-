@@ -72,8 +72,8 @@ async function boot() {
   }
 
   const isSmallMobile = Math.min(window.innerWidth, window.innerHeight) < 520;
-  const maxFlowers = isSmallMobile ? 2250 : 2850;
-  const maxParticles = isSmallMobile ? 680 : 920;
+  const maxFlowers = isSmallMobile ? 2650 : 3200;
+  const maxParticles = isSmallMobile ? 740 : 980;
 
   let shaders;
   try {
@@ -245,7 +245,8 @@ async function boot() {
       exitProgress = Math.min(1.0, (now - exitStart) / APP_CONFIG.transitionMs);
     }
 
-    const state = evaluateTimeline(progress, elapsed, orbit, exitProgress);
+    const aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
+    const state = evaluateTimeline(progress, elapsed, orbit, exitProgress, aspect);
     renderer.render(state, elapsed);
 
     if (!started) {

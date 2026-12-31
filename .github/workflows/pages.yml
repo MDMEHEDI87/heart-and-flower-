@@ -24,13 +24,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp index.html .nojekyll _site/
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload static web bundle
+      - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "app/src/main/assets/web"
+          path: "_site"
 
       - name: Deploy to GitHub Pages
         id: deployment
