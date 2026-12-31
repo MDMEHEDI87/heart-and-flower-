@@ -107,9 +107,9 @@ async function boot() {
     return;
   }
 
-  let dynamicScale = Math.min(window.devicePixelRatio || 1, 1.75);
-  const minScale = 0.72;
-  const maxScale = Math.min(window.devicePixelRatio || 1, 2.0);
+  let dynamicScale = Math.min(window.devicePixelRatio || 1, 1.35);
+  const minScale = 0.65;
+  const maxScale = Math.min(window.devicePixelRatio || 1, 1.50);
   let frameTimeEMA = 16.6;
   let lastResizeTime = 0;
 
@@ -219,6 +219,15 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     paused = document.hidden;
     if (!paused) lastNow = performance.now();
+  });
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    paused = true;
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    paused = false;
+    lastNow = performance.now();
   });
 
   window.addEventListener('beforeunload', () => renderer.dispose());

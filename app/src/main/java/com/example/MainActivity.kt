@@ -108,7 +108,7 @@ private fun FloralHeartExperience() {
 
   // Warm up the second page softly after the intro WebGL scene compiles so transition is instant
   LaunchedEffect(Unit) {
-    delay(2500L)
+    delay(4800L)
     nextWebView.loadUrl(NEXT_PAGE_URL)
   }
 
@@ -259,6 +259,13 @@ private fun createHeartWebView(
         return true
       }
 
+      override fun onRenderProcessGone(
+        view: WebView,
+        detail: android.webkit.RenderProcessGoneDetail,
+      ): Boolean {
+        return true
+      }
+
       override fun shouldInterceptRequest(
         view: WebView,
         request: WebResourceRequest,
@@ -319,6 +326,13 @@ private fun createNextWebView(context: Context): WebView {
       ): Boolean {
         val scheme = request.url.scheme?.lowercase()
         return !(scheme == "https" || scheme == "http")
+      }
+
+      override fun onRenderProcessGone(
+        view: WebView,
+        detail: android.webkit.RenderProcessGoneDetail,
+      ): Boolean {
+        return true
       }
     }
   }

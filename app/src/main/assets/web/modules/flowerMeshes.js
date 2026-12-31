@@ -30,8 +30,8 @@ export function buildSurfaceLilyMesh() {
   const seeds = [];
   const indices = [];
 
-  const segU = 7;
-  const segV = 2; // 3 verts across (left edge, cupped midrib, right edge)
+  const segU = 4;
+  const segV = 1; // 2 verts across (left edge, right edge) — ~3.5x lighter for mobile GPUs
 
   for (let k = 0; k < 6; k++) {
     const { axis, side, top } = floretFrame(k);
@@ -43,9 +43,9 @@ export function buildSurfaceLilyMesh() {
         Math.cos(b) * side[1] + Math.sin(b) * top[1],
         Math.cos(b) * side[2] + Math.sin(b) * top[2],
       ];
-      const len = 1.48 + 0.22 * gaussian(rng);
+      const len = 1.50 + 0.22 * gaussian(rng);
       const curlMax = 2.55 + 0.38 * gaussian(rng);
-      const widthMax = 0.23 + 0.04 * rng();
+      const widthMax = 0.25 + 0.04 * rng();
 
       // Integrate centerline curve exactly like flowers_grew.py lily()
       const spine = [];
@@ -137,11 +137,11 @@ export function buildSurfaceStamenMesh() {
   const flags = []; // 0 = filament, 1 = golden anther tip
   const indices = [];
 
-  const segU = 6;
+  const segU = 3;
 
   for (let k = 0; k < 6; k++) {
     const { axis, side, top } = floretFrame(k);
-    for (let j = 0; j < 2; j++) {
+    for (let j = 0; j < 1; j++) {
       const b = j * Math.PI + 0.55 + gaussian(rng) * 0.3;
       const aw = [
         Math.cos(b) * side[0] + Math.sin(b) * top[0],
@@ -150,7 +150,7 @@ export function buildSurfaceStamenMesh() {
       ];
       const len = 1.65 + 0.28 * rng();
       const base = positions.length / 3;
-      const hw = 0.022;
+      const hw = 0.028;
 
       for (let i = 0; i <= segU; i++) {
         const u = i / segU;
@@ -174,7 +174,7 @@ export function buildSurfaceStamenMesh() {
       const tipX = axis[0] * 0.18 + len * (axis[0] * 0.76 + aw[0] * 0.22 * Math.sin(1.9));
       const tipY = axis[1] * 0.18 + len * (axis[1] * 0.76 + aw[1] * 0.22 * Math.sin(1.9));
       const tipZ = axis[2] * 0.18 + len * (axis[2] * 0.76 + aw[2] * 0.22 * Math.sin(1.9) + 0.62);
-      const rA = 0.056;
+      const rA = 0.064;
       const tb = positions.length / 3;
       positions.push(
         tipX - side[0] * rA, tipY - side[1] * rA, tipZ - side[2] * rA,
@@ -224,9 +224,9 @@ export function buildBlueCrownMeshes() {
   const aTang = [];   // anther T-bar direction (108 × 3)
   const aMeta = [];   // (layer/2, seed)
 
-  const segU = 26;
-  const segV = 6;
-  const segS = 20;
+  const segU = 18;
+  const segV = 4;
+  const segS = 14;
 
   for (let layer = 0; layer < 3; layer++) {
     const sp = petalSpecs[layer];
