@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Real-time procedural WebGL2 anatomical floral heart animation."
+    />
+    <meta property="og:title" content="Floral Heart" />
+    <meta
+      property="og:description"
+      content="A breathing anatomical heart made of spider lilies, glowing coronary vessels, and an electric-blue crown flower."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305040A'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%232e7cff'/%3E%3Cpath d='M32 52C20 44 13 37 13 29c0-5 4-9 9-9 4 0 7 2 10 6 3-4 6-6 10-6 5 0 9 4 9 9 0 8-7 15-19 23z' fill='%23c81d4e' fill-opacity='0.9'/%3E%3Ccircle cx='32' cy='23' r='4.5' fill='%23cfe7ff'/%3E%3C/svg%3E"
+    />
+    <title>Floral Heart</title>
+    <link rel="preconnect" href="https://mdmehedi87.github.io" crossorigin />
+    <link rel="prefetch" href="https://mdmehedi87.github.io/nur/" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Real-time procedural floral anatomical heart animation"></canvas>
+
+    <div id="portal-ui" class="portal-overlay">
+      <button
+        id="next-btn"
+        class="portal-btn"
+        type="button"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <span class="portal-btn-glow" aria-hidden="true"></span>
+        <span id="next-label" class="portal-btn-text">Open Next</span>
+        <svg class="portal-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div id="link-hint" class="link-hint" role="status" aria-live="polite">
+        Send your second link to connect this button
+      </div>
+    </div>
+
+    <div id="transition-veil" aria-hidden="true"></div>
+
+    <div id="loader" aria-hidden="true">
+      <div class="pulse-ring"></div>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
